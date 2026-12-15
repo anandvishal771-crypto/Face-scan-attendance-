@@ -32,6 +32,7 @@
       padding: 0;
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     html, body {
@@ -60,7 +61,7 @@
       align-items: center;
       justify-content: center;
       gap: 14px;
-      transition: opacity 0.3s ease, visibility 0.3s ease;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
     }
 
     .splash-screen.hide {
@@ -143,11 +144,10 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: background 0.12s ease, border-color 0.12s ease;
     }
 
-    .icon-btn:hover {
-      border-color: var(--border-strong);
+    .icon-btn:active {
       background: #212c47;
     }
 
@@ -169,12 +169,6 @@
 
     .dropdown.open {
       display: flex;
-      animation: popIn 0.16s ease-out;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .drop-item {
@@ -191,7 +185,6 @@
       gap: 11px;
       cursor: pointer;
       text-align: left;
-      transition: background 0.15s ease;
     }
 
     .drop-item svg {
@@ -199,8 +192,8 @@
       flex-shrink: 0;
     }
 
-    .drop-item:hover {
-      background: rgba(255, 255, 255, 0.07);
+    .drop-item:active {
+      background: rgba(255, 255, 255, 0.1);
     }
 
     /* Top 2 Mode Buttons */
@@ -227,7 +220,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: all 0.22s ease;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
 
     .mode-btn .indicator {
@@ -282,6 +275,11 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: opacity 0.14s ease;
+    }
+
+    video.switching {
+      opacity: 0.65;
     }
 
     video.mirrored {
@@ -371,7 +369,7 @@
       border-radius: 112px;
       border: 1.5px solid rgba(255, 255, 255, 0.28);
       position: relative;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
     .reticle.scanning {
@@ -419,7 +417,7 @@
       margin-top: 14px;
       overflow: hidden;
       opacity: 0;
-      transition: opacity 0.15s ease;
+      transition: opacity 0.12s ease;
     }
 
     .progress-track.visible {
@@ -430,7 +428,7 @@
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #6366f1, #34d399);
-      transition: width 0.06s linear;
+      transition: width 0.05s linear;
     }
 
     /* Bottom-Left Employee Verification Mini Card */
@@ -451,7 +449,7 @@
       opacity: 0;
       transform: translateY(14px) scale(0.96);
       pointer-events: none;
-      transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       z-index: 7;
     }
 
@@ -561,12 +559,12 @@
       place-items: center;
       cursor: pointer;
       z-index: 8;
-      transition: transform 0.16s ease, background 0.2s ease;
+      transition: transform 0.1s ease, background 0.12s ease;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
     }
 
     .flip-cam-btn:active {
-      transform: scale(0.93) rotate(-25deg);
+      transform: scale(0.94);
     }
 
     /* Modal Sheets */
@@ -599,11 +597,11 @@
       flex-direction: column;
       gap: 11px;
       box-shadow: 0 -16px 50px rgba(0, 0, 0, 0.7);
-      animation: sheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: sheetUp 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     @keyframes sheetUp {
-      from { transform: translateY(36px); opacity: 0; }
+      from { transform: translateY(28px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
 
@@ -661,13 +659,17 @@
 
     .btn {
       width: 100%;
-      padding: 13px 16px;
+      padding: 12px 14px;
       border-radius: 14px;
       border: none;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, opacity 0.12s ease;
     }
 
     .btn:active {
@@ -741,9 +743,9 @@
     }
 
     .avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
       object-fit: cover;
       border: 1px solid var(--border-strong);
       flex-shrink: 0;
@@ -762,22 +764,80 @@
       color: var(--muted);
     }
 
-    .pill {
-      font-size: 0.72rem;
+    /* 3-Column Attendance Table: Photo | IN Time | OUT Time */
+    .att-grid-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .att-grid-head {
+      display: grid;
+      grid-template-columns: 54px 1fr 1fr;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      flex-shrink: 0;
+      color: #cbd5e1;
+      text-align: center;
     }
 
-    .pill-in {
-      background: rgba(16, 185, 129, 0.16);
+    .att-grid-row {
+      display: grid;
+      grid-template-columns: 54px 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+    }
+
+    .att-photo-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .att-emp-name {
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--text);
+      max-width: 52px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .att-time-cell {
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .att-time-in {
+      background: rgba(16, 185, 129, 0.14);
       color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.28);
     }
 
-    .pill-out {
-      background: rgba(244, 63, 94, 0.16);
+    .att-time-out {
+      background: rgba(244, 63, 94, 0.14);
       color: #fb7185;
+      border: 1px solid rgba(244, 63, 94, 0.28);
+    }
+
+    .att-time-empty {
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--muted);
+      border: 1px solid rgba(148, 163, 184, 0.2);
     }
 
     .del-link {
@@ -853,10 +913,14 @@
 
           <button class="drop-item" id="openSearchDateBtn" type="button">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <circle cx="4" cy="6" r="1.2" fill="currentColor" />
+              <circle cx="4" cy="12" r="1.2" fill="currentColor" />
+              <circle cx="4" cy="18" r="1.2" fill="currentColor" />
             </svg>
-            <span>Search</span>
+            <span>List</span>
           </button>
         </div>
       </div>
@@ -967,11 +1031,11 @@
     </div>
   </div>
 
-  <!-- Modal 3: Search Attendance & Download / Share -->
+  <!-- Modal 3: List Attendance & Download / Share -->
   <div class="modal-backdrop" id="searchDateModal">
     <div class="sheet">
       <div class="sheet-head">
-        <div class="sheet-title">Search Attendance</div>
+        <div class="sheet-title">Attendance List</div>
         <button class="close-btn" data-close="searchDateModal" aria-label="Close" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <line x1="18" y1="6" x2="6" y2="18" />
@@ -983,8 +1047,24 @@
       <input type="date" class="input" id="searchDateInput" />
 
       <div class="btn-row">
-        <button class="btn btn-secondary" id="downloadDatePdfBtn" type="button">Download PDF</button>
-        <button class="btn btn-wa" id="shareDatePdfBtn" type="button">Share PDF</button>
+        <button class="btn btn-secondary" id="downloadDatePdfBtn" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Download PDF</span>
+        </button>
+        <button class="btn btn-wa" id="shareDatePdfBtn" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+          <span>Share</span>
+        </button>
       </div>
 
       <div class="list-box" id="dateResultsList"></div>
@@ -1061,6 +1141,7 @@
     let mainStream = null;
     let regStream = null;
     let cameraLock = false;
+    let isFlipping = false;
 
     let scanStartTime = null;
     let scanSamples = [];
@@ -1070,7 +1151,6 @@
 
     /* Step-by-step Back Navigation Stack */
     let navStack = [];
-    let ignoringPopstate = false;
     let lastExitPromptTime = 0;
 
     const splashScreen = document.getElementById("splashScreen");
@@ -1139,11 +1219,6 @@
     }
 
     window.addEventListener("popstate", () => {
-      if (ignoringPopstate) {
-        ignoringPopstate = false;
-        return;
-      }
-
       if (navStack.length > 0) {
         const topLayer = navStack.pop();
         applyCloseLayer(topLayer);
@@ -1299,10 +1374,11 @@
       });
     });
 
-    document.getElementById("openSaveFaceBtn").addEventListener("click", async () => {
+    document.getElementById("openSaveFaceBtn").addEventListener("click", () => {
       openModal("saveFaceModal");
-      await stopAllCameras();
-      await startRegCamera();
+      setTimeout(() => {
+        stopAllCameras().then(() => startRegCamera());
+      }, 10);
     });
 
     document.getElementById("openEmployeesBtn").addEventListener("click", () => {
@@ -1327,13 +1403,25 @@
     });
 
     async function flipCamera() {
+      if (isFlipping) return;
+      isFlipping = true;
       facingMode = facingMode === "user" ? "environment" : "user";
       resetScanCycle();
-      await stopAllCameras();
-      if (isSaveModalOpen()) {
-        await startRegCamera();
-      } else {
-        await startMainCamera();
+
+      const activeVideo = isSaveModalOpen() ? regVideo : mainVideo;
+      activeVideo.classList.add("switching");
+      applyMirrorClass(activeVideo);
+
+      try {
+        await stopAllCameras();
+        if (isSaveModalOpen()) {
+          await startRegCamera();
+        } else {
+          await startMainCamera();
+        }
+      } finally {
+        activeVideo.classList.remove("switching");
+        isFlipping = false;
       }
     }
 
@@ -1356,13 +1444,13 @@
       return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     }
 
-    async function waitForFaceApi(timeoutMs = 12000) {
+    async function waitForFaceApi(timeoutMs = 15000) {
       const start = performance.now();
       while (typeof window.faceapi === "undefined") {
         if (performance.now() - start > timeoutMs) {
           throw new Error("faceapi script timeout");
         }
-        await sleep(100);
+        await sleep(60);
       }
     }
 
@@ -1428,7 +1516,7 @@
       mainVideo.srcObject = null;
       regVideo.srcObject = null;
       resetScanCycle();
-      await sleep(100);
+      await sleep(50);
     }
 
     async function startMainCamera() {
@@ -1451,7 +1539,7 @@
         }
       } catch (e) {
         retryCamBtn.style.display = "inline-block";
-        setHud("Camera permission denied", "err");
+        setHud("Camera access denied", "err");
       } finally {
         cameraLock = false;
       }
@@ -1470,7 +1558,7 @@
         await regVideo.play().catch(() => {});
         setRegNote("Position single real front face clearly in camera", "");
       } catch (e) {
-        setRegNote("Camera permission denied — Allow in App/Browser settings", "err");
+        setRegNote("Camera access denied — Allow in App/Browser settings", "err");
       } finally {
         cameraLock = false;
       }
@@ -1485,7 +1573,7 @@
             if (isSaveModalOpen()) await startRegCamera();
             else await startMainCamera();
           }
-        }, 180);
+        }, 120);
       }
     });
 
@@ -1541,10 +1629,10 @@
       const box = det.detection.box;
       const wRatio = box.width / Math.max(1, videoWidth);
       const hRatio = box.height / Math.max(1, videoHeight);
-      if (wRatio < 0.16 || hRatio < 0.2) return false;
+      if (wRatio < 0.12 || hRatio < 0.14) return false;
 
       const aspect = box.height / Math.max(1, box.width);
-      if (aspect < 0.92 || aspect > 1.75) return false;
+      if (aspect < 0.85 || aspect > 1.85) return false;
 
       if (det.landmarks) {
         const nose = det.landmarks.getNose();
@@ -1556,10 +1644,10 @@
           const eyeCenterX = (leftEye[0].x + rightEye[rightEye.length - 1].x) / 2;
           const noseTip = nose[nose.length - 1];
           const noseOffsetRatio = Math.abs(noseTip.x - eyeCenterX) / Math.max(1, box.width);
-          if (noseOffsetRatio > 0.22) return false;
+          if (noseOffsetRatio > 0.25) return false;
 
           const jawSpan = Math.abs(jaw[jaw.length - 1].x - jaw[0].x) / Math.max(1, box.width);
-          if (jawSpan < 0.62) return false;
+          if (jawSpan < 0.56) return false;
         }
       }
       return true;
@@ -1582,7 +1670,7 @@
         const faceCenterY = box.y + box.height / 2;
         const distNorm = Math.hypot((faceCenterX - cx) / videoWidth, (faceCenterY - cy) / videoHeight);
         const areaNorm = (box.width * box.height) / (videoWidth * videoHeight);
-        const score = distNorm * 1.4 - areaNorm * 0.9;
+        const score = distNorm * 1.3 - areaNorm * 0.9;
         if (score < bestScore) {
           bestScore = score;
           best = det;
@@ -1606,7 +1694,7 @@
         }
       }
 
-      if (!bestUser || bestDist > 0.5) return null;
+      if (!bestUser || bestDist > 0.54) return null;
       return { user: bestUser, distance: bestDist };
     }
 
@@ -1634,22 +1722,22 @@
     }
 
     async function autoScanLoop() {
-      const detectorOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 256, scoreThreshold: 0.55 });
+      const detectorOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.48 });
 
       while (loopRunning) {
-        if (!modelsLoaded || document.visibilityState !== "visible" || isSaveModalOpen() || cameraLock) {
-          await sleep(140);
+        if (!modelsLoaded || document.visibilityState !== "visible" || isSaveModalOpen() || cameraLock || isFlipping) {
+          await sleep(80);
           continue;
         }
 
-        if (!mainStream) {
+        if (!mainStream || mainVideo.paused || mainVideo.ended) {
           await startMainCamera();
-          await sleep(180);
+          await sleep(120);
           continue;
         }
 
         if (mainVideo.readyState < 2 || isCooldown) {
-          await sleep(90);
+          await sleep(60);
           continue;
         }
 
@@ -1668,7 +1756,7 @@
           if (!primary) {
             resetScanCycle();
             setHud(`Ready for ${mode} TIME`, "");
-            await sleep(90);
+            await sleep(60);
             continue;
           }
 
@@ -1696,7 +1784,7 @@
           }
         } catch (_) {}
 
-        await sleep(80);
+        await sleep(55);
       }
     }
 
@@ -1730,7 +1818,7 @@
           subtitle: "Already IN — OUT required before next IN",
           statusType: "OUT"
         });
-        await sleep(1500);
+        await sleep(1400);
         resetScanCycle();
         isCooldown = false;
         return;
@@ -1746,7 +1834,7 @@
           subtitle: "Cannot mark OUT without IN",
           statusType: "OUT"
         });
-        await sleep(1500);
+        await sleep(1400);
         resetScanCycle();
         isCooldown = false;
         return;
@@ -1782,7 +1870,7 @@
         statusType: mode
       });
 
-      await sleep(1200);
+      await sleep(1100);
       resetScanCycle();
       isCooldown = false;
     }
@@ -1799,7 +1887,7 @@
         statusType: "UNKNOWN"
       });
 
-      await sleep(1200);
+      await sleep(1100);
       resetScanCycle();
       isCooldown = false;
     }
@@ -1829,7 +1917,7 @@
       btn.disabled = true;
       setRegNote("Scanning face (1s)...", "");
 
-      const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 256, scoreThreshold: 0.55 });
+      const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.48 });
       const samples = [];
       const start = performance.now();
       let latestPrimary = null;
@@ -1852,7 +1940,7 @@
             samples.push(primary.descriptor);
           }
         } catch (_) {}
-        await sleep(80);
+        await sleep(60);
       }
 
       btn.disabled = false;
@@ -1925,6 +2013,31 @@
       return getLogs().filter((entry) => entry.date === dateStr);
     }
 
+    function groupAttendanceByEmployee(records) {
+      const map = new Map();
+      const ordered = records.slice().reverse();
+
+      for (const rec of ordered) {
+        const key = String(rec.name || "Unknown").trim();
+        if (!map.has(key)) {
+          map.set(key, {
+            name: key,
+            photo: rec.photo || "",
+            inTime: "",
+            outTime: ""
+          });
+        }
+        const entry = map.get(key);
+        if (rec.photo) entry.photo = rec.photo;
+        if (rec.type === "IN") {
+          entry.inTime = rec.time || "";
+        } else if (rec.type === "OUT") {
+          entry.outTime = rec.time || "";
+        }
+      }
+      return Array.from(map.values());
+    }
+
     function renderDateAttendance(dateStr) {
       const box = document.getElementById("dateResultsList");
       if (!dateStr) {
@@ -1938,21 +2051,28 @@
         return;
       }
 
-      box.innerHTML = records
-        .map(
-          (r) => `
-          <div class="row-card">
-            <div class="row-left">
-              <img src="${r.photo}" class="avatar" alt="" />
-              <div>
-                <div class="row-name">${escapeHtml(r.name)}</div>
-                <div class="row-meta">${formatReadableDate(r.date)} • ${r.time}</div>
-              </div>
-            </div>
-            <span class="pill ${r.type === "IN" ? "pill-in" : "pill-out"}">${r.type}</span>
-          </div>`
-        )
-        .join("");
+      const rows = groupAttendanceByEmployee(records);
+      box.innerHTML = `
+        <div class="att-grid-wrap">
+          <div class="att-grid-head">
+            <div>Photo</div>
+            <div>IN Time</div>
+            <div>OUT Time</div>
+          </div>
+          ${rows
+            .map(
+              (r) => `
+              <div class="att-grid-row">
+                <div class="att-photo-col">
+                  <img src="${r.photo}" class="avatar" alt="" />
+                  <div class="att-emp-name">${escapeHtml(r.name)}</div>
+                </div>
+                <div class="att-time-cell ${r.inTime ? "att-time-in" : "att-time-empty"}">${escapeHtml(r.inTime || "—")}</div>
+                <div class="att-time-cell ${r.outTime ? "att-time-out" : "att-time-empty"}">${escapeHtml(r.outTime || "—")}</div>
+              </div>`
+            )
+            .join("")}
+        </div>`;
     }
 
     function buildPdfDocument(dateStr, records) {
@@ -1963,26 +2083,27 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ unit: "mm", format: "a4" });
       const readableDate = formatReadableDate(dateStr);
+      const groupedRows = groupAttendanceByEmployee(records);
 
       doc.setFontSize(16);
       doc.text("Attendance Report", 14, 18);
 
       doc.setFontSize(10);
       doc.setTextColor(100);
-      doc.text(`Date: ${readableDate} (${dateStr})   |   Total Entries: ${records.length}`, 14, 25);
+      doc.text(`Date: ${readableDate} (${dateStr})   |   Employees: ${groupedRows.length}`, 14, 25);
 
-      const tableRows = records.map((item, index) => [
+      const tableRows = groupedRows.map((item, index) => [
         String(index + 1),
         "",
         String(item.name || ""),
-        String(item.type || ""),
-        String(item.time || "")
+        String(item.inTime || "—"),
+        String(item.outTime || "—")
       ]);
 
       if (typeof doc.autoTable === "function") {
         doc.autoTable({
           startY: 32,
-          head: [["#", "Photo", "Name", "Status", "Time"]],
+          head: [["#", "Photo", "Name", "IN Time", "OUT Time"]],
           body: tableRows,
           theme: "grid",
           headStyles: { fillColor: [17, 23, 39] },
@@ -1990,13 +2111,13 @@
           columnStyles: {
             0: { cellWidth: 12 },
             1: { cellWidth: 20 },
-            2: { cellWidth: 74 },
-            3: { cellWidth: 26 },
-            4: { cellWidth: 50 }
+            2: { cellWidth: 66 },
+            3: { cellWidth: 42 },
+            4: { cellWidth: 42 }
           },
           didDrawCell: (data) => {
             if (data.section === "body" && data.column.index === 1) {
-              const rec = records[data.row.index];
+              const rec = groupedRows[data.row.index];
               if (rec && rec.photo && rec.photo.startsWith("data:image/")) {
                 try {
                   const fmt = rec.photo.includes("image/png") ? "PNG" : "JPEG";
@@ -2011,14 +2132,14 @@
         });
       } else {
         let y = 38;
-        records.forEach((item, idx) => {
+        groupedRows.forEach((item, idx) => {
           if (item.photo && item.photo.startsWith("data:image/")) {
             try {
               const fmt = item.photo.includes("image/png") ? "PNG" : "JPEG";
               doc.addImage(item.photo, fmt, 14, y - 4, 12, 12);
             } catch (_) {}
           }
-          doc.text(`${idx + 1}. ${item.name} — ${item.type} (${item.time})`, 30, y + 3);
+          doc.text(`${idx + 1}. ${item.name} — IN: ${item.inTime || "—"} | OUT: ${item.outTime || "—"}`, 30, y + 3);
           y += 16;
         });
       }
@@ -2028,19 +2149,31 @@
 
     function triggerPdfDownload(doc, fileName) {
       try {
-        doc.save(fileName);
+        const blob = doc.output("blob");
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = fileName;
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setTimeout(() => {
+          try {
+            doc.save(fileName);
+          } catch (_) {}
+        }, 250);
+
+        setTimeout(() => {
+          try {
+            URL.revokeObjectURL(blobUrl);
+          } catch (_) {}
+        }, 8000);
         return true;
       } catch (_) {
         try {
-          const blob = doc.output("blob");
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = fileName;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          doc.save(fileName);
           return true;
         } catch (err) {
           return false;
@@ -2061,8 +2194,11 @@
       }
       const doc = buildPdfDocument(dateStr, records);
       if (!doc) return;
-      const ok = triggerPdfDownload(doc, `Attendance_${dateStr}.pdf`);
-      if (!ok) {
+      const fileName = `Attendance_${dateStr}.pdf`;
+      const ok = triggerPdfDownload(doc, fileName);
+      if (ok) {
+        setHud(`Downloaded ${fileName}`, "ok");
+      } else {
         alert("Could not download PDF on this device.");
       }
     });
@@ -2101,7 +2237,7 @@
       }
 
       triggerPdfDownload(doc, fileName);
-      alert("PDF file saved. Open your share menu or messaging app to attach " + fileName + ".");
+      alert("PDF file saved. Choose an app from your share menu to send " + fileName + ".");
     });
 
     function escapeHtml(str) {
