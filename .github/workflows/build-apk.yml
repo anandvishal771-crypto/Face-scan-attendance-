@@ -38,25 +38,27 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 
-      - name: Prepare web directory
+      - name: Verify web folder and root Icon.png
         run: |
-          mkdir -p www
-          if [ -f "index.html" ]; then
-            cp index.html www/index.html
-          elif [ -f "web/index.html" ]; then
-            cp -r web/* www/
+          if [ ! -f "web/index.html" ]; then
+            echo "ERROR: web/index.html not found!"
+            ls -la
+            exit 1
           fi
-          for icon in Icon.png icon.png web/Icon.png web/icon.png; do
-            if [ -f "$icon" ]; then
-              cp "$icon" www/Icon.png
-              cp "$icon" www/icon.png
-              mkdir -p assets
-              if [ ! -f "assets/icon.png" ]; then
-                cp "$icon" assets/icon.png
-              fi
+
+          ROOT_ICON=""
+          for f in "Icon.png" "icon.png" "web/Icon.png" "web/icon.png"; do
+            if [ -f "$f" ]; then
+              ROOT_ICON="$f"
               break
             fi
           done
+
+          if [ -n "$ROOT_ICON" ]; then
+            cp "$ROOT_ICON" "web/Icon.png"
+            mkdir -p assets
+            cp "$ROOT_ICON" "assets/icon.png"
+          fi
 
       - name: Ensure Android platform exists
         run: |
