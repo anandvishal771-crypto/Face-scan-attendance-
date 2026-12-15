@@ -1,7 +1,7 @@
 {
   "appId": "com.vishalanand.auravision",
   "appName": "AURA Vision",
-  "webDir": "www",
+  "webDir": "web",
   "server": {
     "androidScheme": "https"
   }
