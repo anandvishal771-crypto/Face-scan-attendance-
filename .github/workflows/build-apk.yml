@@ -25,16 +25,44 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
+      - name: Install dependencies
+        run: npm install
+
       - name: Prepare www folder
         run: |
           mkdir -p www
-          cp index.html www/index.html
+          if [ -f "index.html" ]; then
+            cp index.html www/index.html
+          elif [ -f "www/index.html" ]; then
+            echo "Using existing www/index.html"
+          else
+            echo "ERROR: index.html not found in repository root"
+            exit 1
+          fi
 
-      - name: Install dependencies & sync Capacitor Android
+      - name: Add Android platform if missing
         run: |
-          npm install
-          npx cap add android || true
-          npx cap sync android
+          if [ ! -d "android" ]; then
+            npx --yes @capacitor/cli add android
+          fi
+
+      - name: Sync Capacitor Android
+        run: npx --yes @capacitor/cli sync android
+
+      - name: Ensure FileProvider paths XML exists
+        run: |
+          mkdir -p android/app/src/main/res/xml
+          if [ ! -f "android/app/src/main/res/xml/file_paths.xml" ]; then
+            cat << 'EOF' > android/app/src/main/res/xml/file_paths.xml
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+  <cache-path name="cache" path="." />
+  <external-cache-path name="external_cache" path="." />
+  <files-path name="files" path="." />
+  <external-files-path name="external_files" path="." />
+</paths>
+EOF
+          fi
 
       - name: Build Debug APK
         working-directory: android
