@@ -22,7 +22,16 @@ jobs:
         run: |
           npm install
           mkdir -p www
-          cp index.html www/index.html
+          if [ -f "Web/index.html" ]; then
+            cp Web/index.html www/index.html
+          elif [ -f "web/index.html" ]; then
+            cp web/index.html www/index.html
+          elif [ -f "index.html" ]; then
+            cp index.html www/index.html
+          else
+            echo "ERROR: index.html not found in Web/, web/, or root"
+            exit 1
+          fi
           if [ ! -d "android" ]; then
             npx --yes @capacitor/cli add android
           fi
