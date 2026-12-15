@@ -19,8 +19,11 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.35);
       --in: #10b981;
+      --in-glow: rgba(16, 185, 129, 0.3);
       --out: #f43f5e;
+      --out-glow: rgba(244, 63, 94, 0.3);
     }
 
     * {
@@ -41,9 +44,12 @@
     body {
       display: flex;
       justify-content: center;
-      background: radial-gradient(circle at 20% 0%, rgba(99, 102, 241, 0.15), transparent 45%), var(--bg-0);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(99, 102, 241, 0.16), transparent 45%),
+        var(--bg-0);
     }
 
+    /* Startup Splash Screen (1.5s) */
     .splash-screen {
       position: fixed;
       inset: 0;
@@ -53,7 +59,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 14px;
       transition: opacity 0.25s ease, visibility 0.25s ease;
     }
 
@@ -63,17 +69,21 @@
       pointer-events: none;
     }
 
-    .splash-title {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #fff;
+    .splash-logo {
+      width: 184px;
+      height: 184px;
+      border-radius: 38px;
+      object-fit: cover;
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      box-shadow: 0 20px 50px rgba(56, 189, 248, 0.25);
+      background: #060912;
     }
 
     .splash-credit {
-      color: var(--muted);
-      font-size: 0.88rem;
+      color: #e2e8f0;
+      font-size: 0.92rem;
       font-weight: 600;
+      letter-spacing: 0.03em;
     }
 
     .app {
@@ -93,21 +103,33 @@
       justify-content: space-between;
       padding: 10px 14px;
       background: var(--surface);
+      backdrop-filter: blur(16px);
       border: 1px solid var(--border);
       border-radius: 18px;
       flex-shrink: 0;
       z-index: 30;
     }
 
-    .brand-title { font-size: 0.98rem; font-weight: 700; }
-    .brand-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .brand-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
 
-    .menu-wrap { position: relative; }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .menu-wrap {
+      position: relative;
+    }
 
     .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--text);
@@ -118,21 +140,23 @@
 
     .dropdown {
       position: absolute;
-      top: 44px;
+      top: 46px;
       right: 0;
-      width: 210px;
+      width: 220px;
       background: var(--surface-solid);
       border: 1px solid var(--border-strong);
       border-radius: 16px;
       padding: 6px;
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.78);
       display: none;
       flex-direction: column;
       gap: 4px;
       z-index: 50;
     }
 
-    .dropdown.open { display: flex; }
+    .dropdown.open {
+      display: flex;
+    }
 
     .drop-item {
       width: 100%;
@@ -143,11 +167,21 @@
       border-radius: 11px;
       font-size: 0.85rem;
       font-weight: 500;
-      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 11px;
       cursor: pointer;
+      text-align: left;
     }
 
-    .drop-item:active { background: rgba(255, 255, 255, 0.1); }
+    .drop-item svg {
+      color: #a5b4fc;
+      flex-shrink: 0;
+    }
+
+    .drop-item:active {
+      background: rgba(255, 255, 255, 0.1);
+    }
 
     .mode-bar {
       display: grid;
@@ -164,19 +198,44 @@
       color: var(--muted);
       font-size: 0.86rem;
       font-weight: 700;
+      letter-spacing: 0.04em;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mode-btn .indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.45;
     }
 
     .mode-btn.active-in {
       color: #ecfdf5;
       background: rgba(16, 185, 129, 0.22);
       border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 8px 24px var(--in-glow);
+    }
+
+    .mode-btn.active-in .indicator {
+      background: #34d399;
+      opacity: 1;
     }
 
     .mode-btn.active-out {
       color: #fff1f2;
       background: rgba(244, 63, 94, 0.22);
       border-color: rgba(244, 63, 94, 0.55);
+      box-shadow: 0 8px 24px var(--out-glow);
+    }
+
+    .mode-btn.active-out .indicator {
+      background: #fb7185;
+      opacity: 1;
     }
 
     .camera-card {
@@ -188,6 +247,7 @@
       overflow: hidden;
       background: #04060b;
       border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
     video {
@@ -200,8 +260,17 @@
       transition: opacity 0.14s ease;
     }
 
-    video.ready { opacity: 1; }
-    video.mirrored { transform: scaleX(-1); }
+    video.ready {
+      opacity: 1;
+    }
+
+    video.switching {
+      opacity: 0.25;
+    }
+
+    video.mirrored {
+      transform: scaleX(-1);
+    }
 
     video::-webkit-media-controls,
     video::-webkit-media-controls-enclosure,
@@ -209,6 +278,15 @@
     video::-webkit-media-controls-start-playback-button {
       display: none !important;
       -webkit-appearance: none;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 46%, rgba(4, 6, 11, 0.65) 100%);
+      pointer-events: none;
     }
 
     .cam-top-status {
@@ -223,8 +301,9 @@
       padding: 9px 14px;
       border-radius: 14px;
       background: rgba(10, 14, 26, 0.82);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      z-index: 6;
+      z-index: 12;
     }
 
     .hud-text {
@@ -259,6 +338,7 @@
       padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .reticle-wrap {
@@ -277,11 +357,23 @@
       height: 286px;
       border-radius: 110px;
       border: 1.5px solid rgba(255, 255, 255, 0.28);
+      position: relative;
     }
 
-    .reticle.scanning { border-color: #818cf8; }
-    .reticle.verified { border-color: #34d399; }
-    .reticle.unknown { border-color: #fb7185; }
+    .reticle.scanning {
+      border-color: #818cf8;
+      box-shadow: 0 0 28px var(--accent-glow);
+    }
+
+    .reticle.verified {
+      border-color: #34d399;
+      box-shadow: 0 0 32px var(--in-glow);
+    }
+
+    .reticle.unknown {
+      border-color: #fb7185;
+      box-shadow: 0 0 32px var(--out-glow);
+    }
 
     .progress-track {
       width: 170px;
@@ -293,7 +385,9 @@
       opacity: 0;
     }
 
-    .progress-track.visible { opacity: 1; }
+    .progress-track.visible {
+      opacity: 1;
+    }
 
     .progress-fill {
       height: 100%;
@@ -305,7 +399,7 @@
       position: absolute;
       left: 14px;
       bottom: 14px;
-      max-width: calc(100% - 130px);
+      max-width: calc(100% - 135px);
       display: flex;
       align-items: center;
       gap: 10px;
@@ -319,32 +413,144 @@
       z-index: 7;
     }
 
-    .verify-badge-card.show { opacity: 1; }
-    .verify-thumb { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; }
-    .verify-name { font-size: 0.85rem; font-weight: 700; }
-    .verify-sub { font-size: 0.72rem; color: #34d399; margin-top: 2px; }
-    .verify-sub.out { color: #fb7185; }
+    .verify-badge-card.show {
+      opacity: 1;
+    }
+
+    .verify-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .verify-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .verify-sub {
+      font-size: 0.72rem;
+      color: #34d399;
+      margin-top: 2px;
+    }
+
+    .verify-sub.out {
+      color: #fb7185;
+    }
+
+    .live-scan-corner {
+      position: absolute;
+      right: 14px;
+      bottom: 70px;
+      width: 94px;
+      border-radius: 15px;
+      background: rgba(10, 14, 26, 0.92);
+      border: 1.5px solid rgba(129, 140, 248, 0.7);
+      padding: 5px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .live-scan-corner.active {
+      display: flex;
+    }
+
+    .live-scan-img {
+      width: 100%;
+      height: 74px;
+      border-radius: 10px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .live-scan-name {
+      width: 100%;
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .flip-cam-btn {
       position: absolute;
       right: 14px;
       bottom: 14px;
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
+      min-width: 46px;
+      min-height: 46px;
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(12, 17, 31, 0.88);
+      backdrop-filter: blur(14px);
       color: #f8fafc;
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      z-index: 8;
+      z-index: 12;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
+    }
+
+    .flip-cam-btn svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    /* Standby Logo Overlay after 8s no face; wakes automatically on face/movement */
+    .standby-logo-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(16, 24, 46, 0.95), rgba(4, 6, 11, 0.99));
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 20px;
+      z-index: 10;
+      cursor: pointer;
+    }
+
+    .standby-logo-overlay.active {
+      display: flex;
+    }
+
+    .standby-logo-img {
+      width: 172px;
+      height: 172px;
+      border-radius: 36px;
+      object-fit: cover;
+      border: 1px solid rgba(96, 165, 250, 0.34);
+      box-shadow: 0 18px 46px rgba(56, 189, 248, 0.28);
+      background: #060912;
+    }
+
+    .standby-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(3, 5, 10, 0.78);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -352,7 +558,9 @@
       z-index: 100;
     }
 
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open {
+      display: flex;
+    }
 
     .sheet {
       width: 100%;
@@ -374,7 +582,10 @@
       justify-content: space-between;
     }
 
-    .sheet-title { font-size: 1rem; font-weight: 700; }
+    .sheet-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
 
     .close-btn {
       width: 34px;
@@ -383,6 +594,8 @@
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--muted);
+      display: grid;
+      place-items: center;
       cursor: pointer;
     }
 
@@ -405,6 +618,7 @@
       background: var(--bg-1);
       color: var(--text);
       font-size: 0.9rem;
+      outline: none;
     }
 
     .btn {
@@ -415,14 +629,39 @@
       font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
-    .btn-primary { background: #4f46e5; color: #fff; }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn-secondary { background: var(--surface-elevated); color: var(--text); border: 1px solid var(--border); }
-    .btn-wa { background: #059669; color: #fff; }
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+    }
 
-    .list-box { display: flex; flex-direction: column; gap: 8px; }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-wa {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+    }
+
+    .list-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
 
     .row-card {
       display: flex;
@@ -432,22 +671,68 @@
       border-radius: 14px;
       background: var(--bg-1);
       border: 1px solid var(--border);
+      gap: 10px;
     }
 
-    .row-left { display: flex; align-items: center; gap: 10px; }
-    .avatar { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
-    .row-name { font-size: 0.88rem; font-weight: 600; }
-    .row-meta { font-size: 0.74rem; color: var(--muted); }
-    .del-link { background: transparent; border: none; color: #fb7185; font-size: 0.78rem; cursor: pointer; }
-    .empty-state { text-align: center; color: var(--muted); font-size: 0.84rem; padding: 18px 8px; }
-    .msg-note { font-size: 0.8rem; color: var(--muted); text-align: center; }
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .row-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .del-link {
+      background: transparent;
+      border: none;
+      color: #fb7185;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 18px 8px;
+    }
+
+    .msg-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+      min-height: 18px;
+    }
+
     .msg-note.ok { color: #34d399; }
     .msg-note.err { color: #fb7185; }
   </style>
 </head>
 <body>
+  <!-- Startup Splash Screen (1.5s) -->
   <div class="splash-screen" id="splashScreen">
-    <div class="splash-title">AURA VISION</div>
+    <img id="splashLogoImg" alt="AURA Face Logo" class="splash-logo" />
     <div class="splash-credit">by Vishal Anand</div>
   </div>
 
@@ -457,25 +742,69 @@
         <div class="brand-title">AURA Vision</div>
         <div class="brand-sub" id="clockText">Ready</div>
       </div>
+
       <div class="menu-wrap">
-        <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu">⋮</button>
+        <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="12" cy="19" r="2" />
+          </svg>
+        </button>
+
         <div class="dropdown" id="dropdownMenu">
-          <button class="drop-item" id="openSaveFaceBtn" type="button">Save Face Data</button>
-          <button class="drop-item" id="openEmployeesBtn" type="button">Saved Employees</button>
-          <button class="drop-item" id="openSearchDateBtn" type="button">List</button>
+          <button class="drop-item" id="openSaveFaceBtn" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <line x1="19" y1="8" x2="19" y2="14" />
+              <line x1="22" y1="11" x2="16" y2="11" />
+            </svg>
+            <span>Save Face Data</span>
+          </button>
+
+          <button class="drop-item" id="openEmployeesBtn" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Saved Employees</span>
+          </button>
+
+          <button class="drop-item" id="openSearchDateBtn" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <circle cx="4" cy="6" r="1.3" fill="currentColor" />
+              <circle cx="4" cy="12" r="1.3" fill="currentColor" />
+              <circle cx="4" cy="18" r="1.3" fill="currentColor" />
+            </svg>
+            <span>List</span>
+          </button>
         </div>
       </div>
     </header>
 
     <div class="mode-bar">
-      <button class="mode-btn active-in" id="btnModeIn" type="button">IN TIME</button>
-      <button class="mode-btn" id="btnModeOut" type="button">OUT TIME</button>
+      <button class="mode-btn active-in" id="btnModeIn" type="button">
+        <span class="indicator"></span>
+        <span>IN TIME</span>
+      </button>
+      <button class="mode-btn" id="btnModeOut" type="button">
+        <span class="indicator"></span>
+        <span>OUT TIME</span>
+      </button>
     </div>
 
-    <main class="camera-card">
+    <main class="camera-card" id="cameraCard">
       <video id="mainVideo" class="mirrored" autoplay playsinline webkit-playsinline muted disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video>
+      <div class="vignette"></div>
+
       <div class="cam-top-status">
-        <div class="hud-text" id="hudStatus">Initializing camera...</div>
+        <div class="hud-text" id="hudStatus">Loading face models...</div>
         <button type="button" class="retry-cam-btn" id="retryCamBtn" style="display:none;">Retry</button>
         <span class="hud-tag" id="hudModeTag">IN TIME</span>
       </div>
@@ -495,58 +824,182 @@
         </div>
       </div>
 
-      <button type="button" class="flip-cam-btn" id="mainFlipCamBtn" aria-label="Flip Camera">⇄</button>
+      <div class="live-scan-corner" id="liveScanCorner">
+        <img src="" alt="Live Face" class="live-scan-img" id="liveScanImg" />
+        <div class="live-scan-name" id="liveScanName">Scanning...</div>
+      </div>
+
+      <!-- Standby Logo after 8s with no face; auto-wakes on face/movement -->
+      <div class="standby-logo-overlay" id="standbyLogoOverlay">
+        <img id="standbyLogoImg" alt="AURA Standby Logo" class="standby-logo-img" />
+        <div class="standby-hint">Standby • Move face or tap to wake</div>
+      </div>
+
+      <button type="button" class="flip-cam-btn" id="mainFlipCamBtn" aria-label="Flip Camera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+          <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
+          <polyline points="17 14 14 17 17 20" />
+          <polyline points="7 4 10 7 7 10" />
+        </svg>
+      </button>
     </main>
   </div>
 
+  <!-- Modal 1: Save Face Data -->
   <div class="modal-backdrop" id="saveFaceModal">
     <div class="sheet">
       <div class="sheet-head">
         <div class="sheet-title">Save Face Data</div>
-        <button class="close-btn" data-close="saveFaceModal" type="button">✕</button>
+        <button class="close-btn" data-close="saveFaceModal" type="button" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
       </div>
+
       <div class="reg-cam">
         <video id="regVideo" class="mirrored" autoplay playsinline webkit-playsinline muted disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback"></video>
-        <button type="button" class="flip-cam-btn" id="regFlipCamBtn" aria-label="Flip Camera">⇄</button>
+        <button type="button" class="flip-cam-btn" id="regFlipCamBtn" aria-label="Flip Camera">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+            <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
+            <polyline points="17 14 14 17 17 20" />
+            <polyline points="7 4 10 7 7 10" />
+          </svg>
+        </button>
       </div>
+
       <input type="text" class="input" id="regNameInput" placeholder="Enter full name" />
       <div class="msg-note" id="regNote">Position single front face clearly</div>
       <button class="btn btn-primary" id="saveFaceSubmitBtn" type="button">Capture & Save Face (1s)</button>
     </div>
   </div>
 
+  <!-- Modal 2: Saved Employees -->
   <div class="modal-backdrop" id="employeesModal">
     <div class="sheet">
       <div class="sheet-head">
         <div class="sheet-title">Saved Employees (<span id="empCount">0</span>)</div>
-        <button class="close-btn" data-close="employeesModal" type="button">✕</button>
+        <button class="close-btn" data-close="employeesModal" type="button" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
       </div>
       <div class="list-box" id="employeesAlphabetList"></div>
     </div>
   </div>
 
+  <!-- Modal 3: Attendance List -->
   <div class="modal-backdrop" id="searchDateModal">
     <div class="sheet">
       <div class="sheet-head">
         <div class="sheet-title">Attendance List</div>
-        <button class="close-btn" data-close="searchDateModal" type="button">✕</button>
+        <button class="close-btn" data-close="searchDateModal" type="button" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
       </div>
+
       <input type="date" class="input" id="searchDateInput" />
+
       <div class="btn-row">
-        <button class="btn btn-secondary" id="downloadDatePdfBtn" type="button">Download PDF</button>
-        <button class="btn btn-wa" id="shareDatePdfBtn" type="button">Share</button>
+        <button class="btn btn-secondary" id="downloadDatePdfBtn" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Download PDF</span>
+        </button>
+
+        <button class="btn btn-wa" id="shareDatePdfBtn" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+          <span>Share</span>
+        </button>
       </div>
+
       <div class="msg-note" id="listActionNote"></div>
       <div class="list-box" id="dateResultsList"></div>
     </div>
   </div>
 
   <script>
+    const AURA_FACE_MESH_LOGO_SVG =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#818cf8"/>
+              <stop offset="50%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#34d399"/>
+            </linearGradient>
+            <linearGradient id="meshGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+              <stop offset="0%" stop-color="#60a5fa"/>
+              <stop offset="55%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#34d399"/>
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="108" fill="#060912"/>
+          <rect x="64" y="38" width="384" height="384" rx="86" fill="#0e1424" stroke="#334155" stroke-width="4"/>
+          <circle cx="256" cy="230" r="154" fill="none" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="256" cy="230" r="134" fill="none" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="256" cy="230" r="114" fill="none" stroke="url(#ringGrad)" stroke-width="6"/>
+          <line x1="256" y1="38" x2="256" y2="98" stroke="#38bdf8" stroke-width="3.5" opacity="0.65"/>
+          <line x1="256" y1="362" x2="256" y2="422" stroke="#34d399" stroke-width="3.5" opacity="0.65"/>
+          <line x1="64" y1="230" x2="124" y2="230" stroke="#818cf8" stroke-width="3.5" opacity="0.65"/>
+          <line x1="388" y1="230" x2="448" y2="230" stroke="#34d399" stroke-width="3.5" opacity="0.65"/>
+          <path d="M174 156 L174 134 L196 134" fill="none" stroke="#60a5fa" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M338 156 L338 134 L316 134" fill="none" stroke="#34d399" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M174 304 L174 326 L196 326" fill="none" stroke="#60a5fa" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M338 304 L338 326 L316 326" fill="none" stroke="#34d399" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M256 154 C216 154 196 184 196 226 C196 270 226 306 256 312 C286 306 316 270 316 226 C316 184 296 154 256 154 Z" fill="none" stroke="url(#meshGrad)" stroke-width="3"/>
+          <polyline points="256,154 222,196 196,226 218,274 256,312 294,274 316,226 290,196 256,154" fill="none" stroke="url(#meshGrad)" stroke-width="2.2" opacity="0.8"/>
+          <line x1="222" y1="196" x2="290" y2="196" stroke="#38bdf8" stroke-width="2" opacity="0.75"/>
+          <line x1="222" y1="196" x2="256" y2="246" stroke="#60a5fa" stroke-width="2" opacity="0.75"/>
+          <line x1="290" y1="196" x2="256" y2="246" stroke="#34d399" stroke-width="2" opacity="0.75"/>
+          <line x1="196" y1="226" x2="256" y2="246" stroke="#818cf8" stroke-width="2" opacity="0.75"/>
+          <line x1="316" y1="226" x2="256" y2="246" stroke="#34d399" stroke-width="2" opacity="0.75"/>
+          <line x1="218" y1="274" x2="256" y2="246" stroke="#818cf8" stroke-width="2" opacity="0.75"/>
+          <line x1="294" y1="274" x2="256" y2="246" stroke="#34d399" stroke-width="2" opacity="0.75"/>
+          <line x1="218" y1="274" x2="294" y2="274" stroke="#38bdf8" stroke-width="2" opacity="0.75"/>
+          <circle cx="256" cy="154" r="4.5" fill="#60a5fa"/>
+          <circle cx="222" cy="196" r="4.5" fill="#818cf8"/>
+          <circle cx="290" cy="196" r="4.5" fill="#34d399"/>
+          <circle cx="232" cy="218" r="5" fill="#6ee7b7"/>
+          <circle cx="280" cy="218" r="5" fill="#6ee7b7"/>
+          <circle cx="256" cy="246" r="4.5" fill="#38bdf8"/>
+          <circle cx="196" cy="226" r="4.5" fill="#818cf8"/>
+          <circle cx="316" cy="226" r="4.5" fill="#34d399"/>
+          <circle cx="218" cy="274" r="4.5" fill="#818cf8"/>
+          <circle cx="294" cy="274" r="4.5" fill="#34d399"/>
+          <path d="M236 276 Q256 286 276 276" fill="none" stroke="#6ee7b7" stroke-width="4" stroke-linecap="round"/>
+          <text x="256" y="476" text-anchor="middle" fill="#f8fafc" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="11">AURA</text>
+          <circle cx="348" cy="454" r="5" fill="#34d399"/>
+        </svg>`
+      );
+
+    document.getElementById("splashLogoImg").src = AURA_FACE_MESH_LOGO_SVG;
+    document.getElementById("standbyLogoImg").src = AURA_FACE_MESH_LOGO_SVG;
+
     const USERS_KEY = "aura_face_users_v3";
     const LOGS_KEY = "aura_face_logs_v3";
     const MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights";
     const SCAN_DURATION_MS = 1000;
     const REGISTER_SCAN_MS = 1000;
+    const NO_FACE_SLEEP_MS = 8000;
 
     let mode = "IN";
     let facingMode = "user";
@@ -560,6 +1013,14 @@
     let isCooldown = false;
     let loopRunning = false;
     let badgeHideTimer = null;
+    let lastFaceSeenTime = performance.now();
+    let isStandbyLogoVisible = false;
+    let prevMotionFrame = null;
+
+    const motionCanvas = document.createElement("canvas");
+    motionCanvas.width = 64;
+    motionCanvas.height = 48;
+    const motionCtx = motionCanvas.getContext("2d", { willReadFrequently: true });
 
     const splashScreen = document.getElementById("splashScreen");
     const mainVideo = document.getElementById("mainVideo");
@@ -574,6 +1035,10 @@
     const verifyThumb = document.getElementById("verifyThumb");
     const verifyName = document.getElementById("verifyName");
     const verifySub = document.getElementById("verifySub");
+    const liveScanCorner = document.getElementById("liveScanCorner");
+    const liveScanImg = document.getElementById("liveScanImg");
+    const liveScanName = document.getElementById("liveScanName");
+    const standbyLogoOverlay = document.getElementById("standbyLogoOverlay");
     const btnModeIn = document.getElementById("btnModeIn");
     const btnModeOut = document.getElementById("btnModeOut");
     const menuBtn = document.getElementById("menuBtn");
@@ -581,11 +1046,7 @@
     const searchDateInput = document.getElementById("searchDateInput");
     const listActionNote = document.getElementById("listActionNote");
 
-    function hideSplash() {
-      splashScreen.classList.add("hide");
-    }
-    setTimeout(hideSplash, 1500);
-    window.addEventListener("load", () => setTimeout(hideSplash, 1500));
+    setTimeout(() => splashScreen.classList.add("hide"), 1500);
 
     function updateClock() {
       const now = new Date();
@@ -654,12 +1115,61 @@
       return document.getElementById("saveFaceModal").classList.contains("open");
     }
 
+    function enterStandbyLogoMode() {
+      if (isSaveModalOpen() || isStandbyLogoVisible) return;
+      isStandbyLogoVisible = true;
+      prevMotionFrame = null;
+      resetScanCycle();
+      standbyLogoOverlay.classList.add("active");
+      setHud("Standby • Move face to wake");
+    }
+
+    function wakeFromStandbyLogo() {
+      if (!isStandbyLogoVisible) return;
+      isStandbyLogoVisible = false;
+      prevMotionFrame = null;
+      lastFaceSeenTime = performance.now();
+      resetScanCycle();
+      standbyLogoOverlay.classList.remove("active");
+      setHud(modelsLoaded ? `Ready for ${mode} TIME` : "Loading face models...");
+    }
+
+    standbyLogoOverlay.addEventListener("click", () => {
+      wakeFromStandbyLogo();
+    });
+
+    function detectMotionInVideo(videoEl) {
+      if (!videoEl || videoEl.readyState < 2) return false;
+      try {
+        motionCtx.drawImage(videoEl, 0, 0, motionCanvas.width, motionCanvas.height);
+        const frame = motionCtx.getImageData(0, 0, motionCanvas.width, motionCanvas.height).data;
+        if (!prevMotionFrame) {
+          prevMotionFrame = new Uint8ClampedArray(frame);
+          return false;
+        }
+        let changedPixels = 0;
+        const totalPixels = motionCanvas.width * motionCanvas.height;
+        for (let i = 0; i < frame.length; i += 4) {
+          const diff =
+            Math.abs(frame[i] - prevMotionFrame[i]) +
+            Math.abs(frame[i + 1] - prevMotionFrame[i + 1]) +
+            Math.abs(frame[i + 2] - prevMotionFrame[i + 2]);
+          if (diff > 60) changedPixels++;
+        }
+        prevMotionFrame.set(frame);
+        return changedPixels / totalPixels > 0.04;
+      } catch (_) {
+        return false;
+      }
+    }
+
     function setMode(newMode) {
       mode = newMode;
       resetScanCycle();
+      lastFaceSeenTime = performance.now();
       btnModeIn.className = mode === "IN" ? "mode-btn active-in" : "mode-btn";
       btnModeOut.className = mode === "OUT" ? "mode-btn active-out" : "mode-btn";
-      setHud(`Ready for ${mode} TIME`);
+      if (!isStandbyLogoVisible && modelsLoaded) setHud(`Ready for ${mode} TIME`);
     }
 
     btnModeIn.addEventListener("click", () => setMode("IN"));
@@ -687,9 +1197,10 @@
       if (el) el.classList.remove("open");
       if (id === "saveFaceModal") {
         await stopAllCameras();
-        if (document.visibilityState === "visible") {
-          await startMainCamera();
-        }
+        isStandbyLogoVisible = false;
+        standbyLogoOverlay.classList.remove("active");
+        lastFaceSeenTime = performance.now();
+        if (!document.hidden) await startMainCamera();
       }
     }
 
@@ -717,7 +1228,11 @@
 
     retryCamBtn.addEventListener("click", async () => {
       retryCamBtn.style.display = "none";
-      if (isSaveModalOpen()) await startRegCamera();
+      isStandbyLogoVisible = false;
+      standbyLogoOverlay.classList.remove("active");
+      lastFaceSeenTime = performance.now();
+      if (!modelsLoaded) await initModelsAndCamera();
+      else if (isSaveModalOpen()) await startRegCamera();
       else await startMainCamera();
     });
 
@@ -726,11 +1241,20 @@
       isFlipping = true;
       facingMode = facingMode === "user" ? "environment" : "user";
       resetScanCycle();
+      prevMotionFrame = null;
+      lastFaceSeenTime = performance.now();
+      isStandbyLogoVisible = false;
+      standbyLogoOverlay.classList.remove("active");
+      const activeVideo = isSaveModalOpen() ? regVideo : mainVideo;
+      activeVideo.classList.remove("ready");
+      activeVideo.classList.add("switching");
+      applyMirror(activeVideo);
       try {
         await stopAllCameras();
         if (isSaveModalOpen()) await startRegCamera();
         else await startMainCamera();
       } finally {
+        activeVideo.classList.remove("switching");
         isFlipping = false;
       }
     }
@@ -785,12 +1309,16 @@
       cameraLock = true;
       try {
         await stopAllCameras();
+        standbyLogoOverlay.classList.remove("active");
+        isStandbyLogoVisible = false;
         applyMirror(mainVideo);
         const stream = await requestCameraStream();
         mainStream = stream;
         await bindVideo(mainVideo, stream);
+        prevMotionFrame = null;
+        lastFaceSeenTime = performance.now();
         retryCamBtn.style.display = "none";
-        setHud(`Ready for ${mode} TIME`);
+        setHud(modelsLoaded ? `Ready for ${mode} TIME` : "Loading face models...");
         if (!loopRunning) {
           loopRunning = true;
           autoScanLoop();
@@ -820,20 +1348,37 @@
       }
     }
 
-    async function loadFaceModelsBackground() {
+    async function initModelsAndCamera() {
       const t0 = performance.now();
       while (typeof window.faceapi === "undefined" && performance.now() - t0 < 12000) {
-        await sleep(80);
+        await sleep(60);
       }
-      if (typeof window.faceapi === "undefined") return;
-      try {
-        await Promise.all([
-          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
-          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
-        ]);
-        modelsLoaded = true;
-      } catch (_) {}
+      if (typeof window.faceapi !== "undefined") {
+        try {
+          await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+            faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+            faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+          ]);
+          modelsLoaded = true;
+          if (!isSaveModalOpen() && mainStream && !isStandbyLogoVisible) {
+            setHud(`Ready for ${mode} TIME`);
+          }
+        } catch (_) {}
+      }
+      if (!mainStream && !isSaveModalOpen()) {
+        await startMainCamera();
+      }
+    }
+
+    function updateLiveScanCorner(photo, label) {
+      if (!photo) {
+        liveScanCorner.classList.remove("active");
+        return;
+      }
+      liveScanImg.src = photo;
+      liveScanName.textContent = label || "Scanning...";
+      liveScanCorner.classList.add("active");
     }
 
     function resetScanCycle() {
@@ -842,6 +1387,7 @@
       faceReticle.classList.remove("scanning", "verified", "unknown");
       scanProgressWrap.classList.remove("visible");
       scanProgressFill.style.width = "0%";
+      updateLiveScanCorner("", "");
     }
 
     function showVerifyBadge(photo, name, subtitle, isOut = false) {
@@ -894,23 +1440,57 @@
     }
 
     async function autoScanLoop() {
+      const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 });
       while (loopRunning) {
-        if (!modelsLoaded || document.hidden || isSaveModalOpen() || cameraLock || isFlipping || isCooldown) {
-          await sleep(80);
+        if (document.hidden || isSaveModalOpen() || cameraLock || isFlipping) {
+          await sleep(70);
           continue;
         }
+
         if (!mainStream || mainVideo.readyState < 2) {
+          await sleep(70);
+          continue;
+        }
+
+        const moved = detectMotionInVideo(mainVideo);
+        if (isStandbyLogoVisible) {
+          if (moved) {
+            wakeFromStandbyLogo();
+          } else {
+            await sleep(110);
+            continue;
+          }
+        }
+
+        if (isCooldown) {
+          lastFaceSeenTime = performance.now();
+          await sleep(60);
+          continue;
+        }
+
+        if (!modelsLoaded) {
+          if (moved) lastFaceSeenTime = performance.now();
+          if (performance.now() - lastFaceSeenTime >= NO_FACE_SLEEP_MS) {
+            enterStandbyLogoMode();
+          }
           await sleep(80);
           continue;
         }
+
         try {
-          const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.45 });
           const detections = await faceapi.detectAllFaces(mainVideo, opts).withFaceLandmarks().withFaceDescriptors();
           if (!detections || !detections.length) {
             resetScanCycle();
-            await sleep(70);
+            if (moved) lastFaceSeenTime = performance.now();
+            if (performance.now() - lastFaceSeenTime >= NO_FACE_SLEEP_MS) {
+              enterStandbyLogoMode();
+            }
+            await sleep(60);
             continue;
           }
+
+          lastFaceSeenTime = performance.now();
+
           if (!scanStartTime) {
             scanStartTime = performance.now();
             scanSamples = [];
@@ -918,34 +1498,42 @@
             scanProgressWrap.classList.add("visible");
           }
           scanSamples.push(detections[0].descriptor);
+          const snap = captureSnapshot(mainVideo);
+          const previewMatch = findBestMatchedUser(detections[0].descriptor);
+          updateLiveScanCorner(snap, previewMatch ? previewMatch.name : "Scanning...");
+
           const elapsed = performance.now() - scanStartTime;
           scanProgressFill.style.width = `${Math.min(100, Math.round((elapsed / SCAN_DURATION_MS) * 100))}%`;
           if (elapsed >= SCAN_DURATION_MS) {
             await finalizeScan(averageDescriptors(scanSamples));
           }
         } catch (_) {}
-        await sleep(60);
+        await sleep(45);
       }
     }
 
     async function finalizeScan(liveDescriptor) {
       isCooldown = true;
+      lastFaceSeenTime = performance.now();
       const photo = captureSnapshot(mainVideo);
       const matchedUser = findBestMatchedUser(liveDescriptor);
       const now = new Date();
       const dateKey = toLocalDateInputValue(now);
 
       if (!matchedUser) {
+        updateLiveScanCorner(photo, "Unknown");
         faceReticle.classList.remove("scanning");
         faceReticle.classList.add("unknown");
         setHud("Unknown Identity", true);
         showVerifyBadge(photo, "Unknown Identity", "Not in saved face data", true);
         await sleep(1000);
         resetScanCycle();
+        lastFaceSeenTime = performance.now();
         isCooldown = false;
         return;
       }
 
+      updateLiveScanCorner(photo, matchedUser.name);
       const logs = getLogs();
       const todayUserLogs = logs.filter((x) => x.name === matchedUser.name && x.date === dateKey);
       const lastState = todayUserLogs.length ? todayUserLogs[0].type : "NONE";
@@ -957,6 +1545,7 @@
         showVerifyBadge(photo, matchedUser.name, "Already IN — mark OUT first", true);
         await sleep(1000);
         resetScanCycle();
+        lastFaceSeenTime = performance.now();
         isCooldown = false;
         return;
       }
@@ -968,6 +1557,7 @@
         showVerifyBadge(photo, matchedUser.name, "IN required before OUT", true);
         await sleep(1000);
         resetScanCycle();
+        lastFaceSeenTime = performance.now();
         isCooldown = false;
         return;
       }
@@ -995,6 +1585,7 @@
       showVerifyBadge(photo, matchedUser.name, `${mode} Verified • ${timeLabel}`, mode === "OUT");
       await sleep(1000);
       resetScanCycle();
+      lastFaceSeenTime = performance.now();
       isCooldown = false;
     }
 
@@ -1014,7 +1605,7 @@
       }
 
       setRegNote("Scanning face (1s)...", "");
-      const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.45 });
+      const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 });
       const samples = [];
       const t0 = performance.now();
 
@@ -1023,7 +1614,7 @@
           const det = await faceapi.detectAllFaces(regVideo, opts).withFaceLandmarks().withFaceDescriptors();
           if (det && det.length) samples.push(det[0].descriptor);
         } catch (_) {}
-        await sleep(60);
+        await sleep(50);
       }
 
       if (!samples.length) {
@@ -1124,7 +1715,7 @@
 
     function buildPdfDocument(dateStr, records) {
       if (!window.jspdf || !window.jspdf.jsPDF) {
-        setListNote("PDF library not loaded.", "err");
+        setListNote("PDF library not loaded. Check internet.", "err");
         return null;
       }
       const { jsPDF } = window.jspdf;
@@ -1158,6 +1749,25 @@
       return doc;
     }
 
+    function downloadPdfBlob(blob, fileName) {
+      try {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 1500);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     document.getElementById("downloadDatePdfBtn").addEventListener("click", () => {
       const dateStr = searchDateInput.value;
       const records = getLogsForDate(dateStr);
@@ -1168,15 +1778,10 @@
       const doc = buildPdfDocument(dateStr, records);
       if (!doc) return;
       const fileName = `Attendance_${dateStr}.pdf`;
-      try {
-        const a = document.createElement("a");
-        a.href = doc.output("datauristring");
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+      const blob = doc.output("blob");
+      if (downloadPdfBlob(blob, fileName)) {
         setListNote(`Downloaded ${fileName}`, "ok");
-      } catch (_) {
+      } else {
         doc.save(fileName);
         setListNote(`Saved ${fileName}`, "ok");
       }
@@ -1192,29 +1797,30 @@
       const doc = buildPdfDocument(dateStr, records);
       if (!doc) return;
       const fileName = `Attendance_${dateStr}.pdf`;
-      const pdfFile = new File([doc.output("blob")], fileName, { type: "application/pdf" });
+      const blob = doc.output("blob");
+      const pdfFile = new File([blob], fileName, { type: "application/pdf" });
 
       if (typeof navigator.share === "function") {
         try {
-          await navigator.share({
-            files: [pdfFile],
-            title: `Attendance ${dateStr}`,
-            text: `Attendance PDF for ${formatReadableDate(dateStr)}`
-          });
-          setListNote(`Shared ${fileName}`, "ok");
-          return;
+          if (!navigator.canShare || navigator.canShare({ files: [pdfFile] })) {
+            await navigator.share({
+              files: [pdfFile],
+              title: `Attendance ${dateStr}`,
+              text: `Attendance PDF for ${formatReadableDate(dateStr)}`
+            });
+            setListNote(`Shared ${fileName}`, "ok");
+            return;
+          }
         } catch (err) {
-          if (err && err.name === "AbortError") return;
+          if (err && err.name === "AbortError") {
+            setListNote("Share cancelled.", "");
+            return;
+          }
         }
       }
 
-      const a = document.createElement("a");
-      a.href = doc.output("datauristring");
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setListNote(`Saved ${fileName} for sharing.`, "ok");
+      downloadPdfBlob(blob, fileName);
+      setListNote(`Saved ${fileName}. Select it from your file/share option.`, "ok");
     });
 
     function sleep(ms) {
@@ -1230,8 +1836,9 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      lastFaceSeenTime = performance.now();
       startMainCamera();
-      loadFaceModelsBackground();
+      initModelsAndCamera();
     });
   </script>
 </body>
