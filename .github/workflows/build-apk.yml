@@ -1,9 +1,10 @@
-name: Build Android APK
+name: Build AURA Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
 
 jobs:
   build:
@@ -18,44 +19,20 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Setup Java
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
-          java-version: "21"
+          java-version: "17"
 
-      - name: Install dependencies and add Android
-        run: |
-          npm install
-          npx cap add android
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 
-      - name: Prepare app icon for Capacitor assets
+      - name: Ensure Android platform exists
         run: |
-          node -e '
-          const fs = require("fs");
-          const path = require("path");
-          const src = "web/1000268356.png";
-          if (fs.existsSync(src)) {
-            fs.mkdirSync("assets", { recursive: true });
-            fs.copyFileSync(src, path.join("assets", "icon.png"));
-          }
-          '
-          if [ -f "assets/icon.png" ]; then
-            npx capacitor-assets generate --android || true
+          if [ ! -d "android" ]; then
+            npx cap add android
           fi
-
-      - name: Add camera permissions to AndroidManifest.xml
-        run: |
-          node -e '
-          const fs = require("fs");
-          const p = "android/app/src/main/AndroidManifest.xml";
-          let xml = fs.readFileSync(p, "utf8");
-          const perm = "<uses-permission android:name=\"android.permission.CAMERA\" />\n    <uses-feature android:name=\"android.hardware.camera\" android:required=\"false\" />\n    ";
-          if (!xml.includes("android.permission.CAMERA")) {
-            xml = xml.replace("<application", perm + "<application");
-          }
-          fs.writeFileSync(p, xml, "utf8");
-          '
 
       - name: Sync web assets to Android
         run: npx cap sync android
@@ -66,8 +43,8 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK Artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: aura-face-attendance-apk
+          name: aura-vision-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
