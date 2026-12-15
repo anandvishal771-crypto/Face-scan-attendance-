@@ -70,13 +70,13 @@
     }
 
     .splash-logo {
-      width: 148px;
-      height: 148px;
+      width: 156px;
+      height: 156px;
       border-radius: 32px;
       object-fit: cover;
       border: 1px solid rgba(255, 255, 255, 0.18);
       box-shadow: 0 20px 50px rgba(99, 102, 241, 0.28);
-      background: #111727;
+      background: #070b14;
     }
 
     .splash-credit {
@@ -113,27 +113,18 @@
 
     .brand {
       display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      object-fit: cover;
-      border: 1px solid var(--border-strong);
-      background: #111727;
+      flex-direction: column;
+      gap: 2px;
     }
 
     .brand-title {
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
 
     .brand-sub {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: var(--muted);
     }
 
@@ -318,7 +309,6 @@
       background: rgba(10, 14, 26, 0.78);
       backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      pointer-events: none;
       z-index: 6;
     }
 
@@ -329,6 +319,18 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .retry-cam-btn {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(99, 102, 241, 0.28);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .hud-tag {
@@ -760,7 +762,7 @@
 <body>
   <!-- Startup Splash Screen (1.5s) -->
   <div class="splash-screen" id="splashScreen">
-    <img src="Icon.png" alt="AURA App Icon" class="splash-logo" data-app-icon />
+    <img src="Icon.png" alt="AURA Face Logo" class="splash-logo" id="splashLogoImg" />
     <div class="splash-credit">by Vishal Anand</div>
   </div>
 
@@ -768,11 +770,8 @@
     <!-- Top Header with 3-Dot Menu -->
     <header class="header">
       <div class="brand">
-        <img src="Icon.png" alt="AURA App Icon" class="brand-icon" data-app-icon />
-        <div>
-          <div class="brand-title">AURA Vision</div>
-          <div class="brand-sub" id="clockText">Initializing...</div>
-        </div>
+        <div class="brand-title">AURA Vision</div>
+        <div class="brand-sub" id="clockText">Initializing...</div>
       </div>
 
       <div class="menu-wrap">
@@ -835,6 +834,7 @@
 
       <div class="cam-top-status">
         <div class="hud-text" id="hudStatus">Loading face models...</div>
+        <button type="button" class="retry-cam-btn" id="retryCamBtn" style="display:none;">Allow / Retry</button>
         <span class="hud-tag ok" id="hudModeTag">IN TIME</span>
       </div>
 
@@ -939,41 +939,68 @@
   </div>
 
   <script>
-    const ICON_SRC = "Icon.png";
-    const FALLBACK_SVG =
+    const ICON_CANDIDATES = ["Icon.png", "icon.png", "./Icon.png", "./icon.png"];
+    const AURA_FACE_SVG =
       "data:image/svg+xml;utf8," +
       encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
           <defs>
-            <linearGradient id="auraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#6366f1"/>
-              <stop offset="100%" stop-color="#10b981"/>
+            <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#60a5fa"/>
+              <stop offset="55%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#34d399"/>
             </linearGradient>
           </defs>
-          <rect width="512" height="512" rx="96" fill="#070b14"/>
-          <rect x="64" y="56" width="384" height="384" rx="76" fill="#101726" stroke="url(#auraGrad)" stroke-width="6"/>
-          <circle cx="256" cy="248" r="118" fill="none" stroke="url(#auraGrad)" stroke-width="5"/>
-          <rect x="184" y="176" width="144" height="144" rx="26" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-dasharray="18 108"/>
-          <ellipse cx="256" cy="244" rx="46" ry="60" fill="none" stroke="#a5b4fc" stroke-width="3"/>
+          <rect width="512" height="512" rx="96" fill="#060912"/>
+          <rect x="62" y="48" width="388" height="388" rx="82" fill="#0f1523" stroke="url(#g1)" stroke-width="5"/>
+          <circle cx="256" cy="242" r="126" fill="none" stroke="url(#g1)" stroke-width="4.5" opacity="0.9"/>
+          <circle cx="256" cy="242" r="144" fill="none" stroke="#1e293b" stroke-width="2"/>
+          <path d="M178 168 L178 148 L198 148" fill="none" stroke="#60a5fa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M334 168 L334 148 L314 148" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M178 316 L178 336 L198 336" fill="none" stroke="#60a5fa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M334 316 L334 336 L314 336" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="256" cy="240" rx="54" ry="70" fill="none" stroke="url(#g1)" stroke-width="3.5"/>
+          <polygon points="256,174 224,210 288,210" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.65"/>
+          <polygon points="224,210 206,252 256,238" fill="none" stroke="#60a5fa" stroke-width="2" opacity="0.65"/>
+          <polygon points="288,210 306,252 256,238" fill="none" stroke="#34d399" stroke-width="2" opacity="0.65"/>
+          <polygon points="206,252 224,292 256,274" fill="none" stroke="#60a5fa" stroke-width="2" opacity="0.65"/>
+          <polygon points="306,252 288,292 256,274" fill="none" stroke="#34d399" stroke-width="2" opacity="0.65"/>
+          <polygon points="224,292 256,306 288,292" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.65"/>
+          <circle cx="256" cy="174" r="4" fill="#60a5fa"/>
+          <circle cx="224" cy="210" r="4" fill="#60a5fa"/>
+          <circle cx="288" cy="210" r="4" fill="#34d399"/>
           <circle cx="236" cy="232" r="5" fill="#6ee7b7"/>
           <circle cx="276" cy="232" r="5" fill="#6ee7b7"/>
-          <path d="M238 272 Q256 284 274 272" fill="none" stroke="#6ee7b7" stroke-width="3.5" stroke-linecap="round"/>
-          <text x="256" y="482" text-anchor="middle" fill="#e2e8f0" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="8">AURA</text>
+          <circle cx="256" cy="252" r="4" fill="#38bdf8"/>
+          <circle cx="206" cy="252" r="4" fill="#60a5fa"/>
+          <circle cx="306" cy="252" r="4" fill="#34d399"/>
+          <circle cx="224" cy="292" r="4" fill="#60a5fa"/>
+          <circle cx="288" cy="292" r="4" fill="#34d399"/>
+          <path d="M238 278 Q256 288 274 278" fill="none" stroke="#6ee7b7" stroke-width="4" stroke-linecap="round"/>
+          <text x="256" y="482" text-anchor="middle" fill="#f1f5f9" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="10">AURA</text>
         </svg>`
       );
 
-    document.querySelectorAll("img[data-app-icon]").forEach((img) => {
-      img.src = ICON_SRC;
-      img.addEventListener("error", () => {
-        if (img.src !== FALLBACK_SVG) img.src = FALLBACK_SVG;
+    const splashLogoImg = document.getElementById("splashLogoImg");
+    if (splashLogoImg) {
+      let cIdx = 0;
+      splashLogoImg.src = ICON_CANDIDATES[cIdx];
+      splashLogoImg.addEventListener("error", () => {
+        cIdx++;
+        if (cIdx < ICON_CANDIDATES.length) {
+          splashLogoImg.src = ICON_CANDIDATES[cIdx];
+        } else {
+          splashLogoImg.src = AURA_FACE_SVG;
+        }
       });
-    });
+    }
 
     const USERS_KEY = "aura_face_users_v3";
     const LOGS_KEY = "aura_face_logs_v3";
     const MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights";
     const SCAN_DURATION_MS = 1000;
     const REGISTER_SCAN_MS = 1000;
+    const SAME_USER_LOCK_MS = 8000;
 
     let mode = "IN";
     let facingMode = "user";
@@ -981,8 +1008,7 @@
 
     let mainStream = null;
     let regStream = null;
-    let mainStarting = false;
-    let regStarting = false;
+    let cameraLock = false;
 
     let scanStartTime = null;
     let scanSamples = [];
@@ -990,9 +1016,14 @@
     let loopRunning = false;
     let badgeHideTimer = null;
 
+    let lastVerifiedUser = "";
+    let lastVerifiedMode = "";
+    let lastVerifiedTime = 0;
+
     const splashScreen = document.getElementById("splashScreen");
     const mainVideo = document.getElementById("mainVideo");
     const regVideo = document.getElementById("regVideo");
+    const retryCamBtn = document.getElementById("retryCamBtn");
 
     const faceReticle = document.getElementById("faceReticle");
     const scanProgressWrap = document.getElementById("scanProgressWrap");
@@ -1028,13 +1059,21 @@
     updateClock();
 
     function getUsers() {
-      return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+      try {
+        return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+      } catch (_) {
+        return [];
+      }
     }
     function saveUsers(users) {
       localStorage.setItem(USERS_KEY, JSON.stringify(users));
     }
     function getLogs() {
-      return JSON.parse(localStorage.getItem(LOGS_KEY) || "[]");
+      try {
+        return JSON.parse(localStorage.getItem(LOGS_KEY) || "[]");
+      } catch (_) {
+        return [];
+      }
     }
     function saveLogs(logs) {
       localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
@@ -1051,6 +1090,7 @@
 
     function setMode(newMode) {
       mode = newMode;
+      lastVerifiedUser = "";
       resetScanCycle();
       if (mode === "IN") {
         btnModeIn.className = "mode-btn active-in";
@@ -1085,12 +1125,12 @@
       document.getElementById(id).classList.add("open");
     }
 
-    function closeModal(id) {
+    async function closeModal(id) {
       document.getElementById(id).classList.remove("open");
       if (id === "saveFaceModal") {
-        stopRegCamera();
+        await stopAllCameras();
         if (modelsLoaded && document.visibilityState === "visible") {
-          startMainCamera();
+          await startMainCamera();
         }
       }
     }
@@ -1099,9 +1139,15 @@
       btn.addEventListener("click", () => closeModal(btn.dataset.close));
     });
 
+    document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) closeModal(backdrop.id);
+      });
+    });
+
     document.getElementById("openSaveFaceBtn").addEventListener("click", async () => {
-      stopMainCamera();
       openModal("saveFaceModal");
+      await stopAllCameras();
       await startRegCamera();
     });
 
@@ -1119,9 +1165,17 @@
       renderDateAttendance(dateInput.value);
     });
 
+    retryCamBtn.addEventListener("click", async () => {
+      retryCamBtn.style.display = "none";
+      if (!modelsLoaded) await loadModels();
+      if (isSaveModalOpen()) await startRegCamera();
+      else await startMainCamera();
+    });
+
     async function flipCamera() {
       facingMode = facingMode === "user" ? "environment" : "user";
       resetScanCycle();
+      await stopAllCameras();
       if (isSaveModalOpen()) {
         await startRegCamera();
       } else {
@@ -1139,8 +1193,19 @@
       return `${y}-${m}-${d}`;
     }
 
+    async function waitForFaceApi(timeoutMs = 12000) {
+      const start = performance.now();
+      while (typeof window.faceapi === "undefined") {
+        if (performance.now() - start > timeoutMs) {
+          throw new Error("faceapi script timeout");
+        }
+        await sleep(100);
+      }
+    }
+
     async function loadModels() {
       try {
+        await waitForFaceApi();
         await Promise.all([
           faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
           faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
@@ -1149,9 +1214,10 @@
         modelsLoaded = true;
         document.getElementById("saveFaceSubmitBtn").disabled = false;
         setHud("Starting camera...", "");
-        startMainCamera();
+        await startMainCamera();
       } catch (err) {
-        setHud("Failed to load face models", "err");
+        retryCamBtn.style.display = "inline-block";
+        setHud("Check internet & tap Retry", "err");
       }
     }
 
@@ -1166,20 +1232,54 @@
       }
     }
 
-    async function startMainCamera() {
-      if (mainStarting || document.visibilityState !== "visible" || isSaveModalOpen()) return;
-      mainStarting = true;
-      stopMainCamera();
-
+    async function requestCameraStream() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("Camera API unsupported");
+      }
       try {
-        applyMirrorClass(mainVideo);
-        const stream = await navigator.mediaDevices.getUserMedia({
+        return await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: facingMode }, width: { ideal: 640 }, height: { ideal: 640 } },
           audio: false
         });
+      } catch (_) {
+        return await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false
+        });
+      }
+    }
+
+    async function stopAllCameras() {
+      if (mainStream) {
+        mainStream.getTracks().forEach((t) => {
+          try { t.stop(); } catch (_) {}
+        });
+        mainStream = null;
+      }
+      if (regStream) {
+        regStream.getTracks().forEach((t) => {
+          try { t.stop(); } catch (_) {}
+        });
+        regStream = null;
+      }
+      mainVideo.srcObject = null;
+      regVideo.srcObject = null;
+      resetScanCycle();
+      await sleep(100);
+    }
+
+    async function startMainCamera() {
+      if (cameraLock || document.visibilityState !== "visible" || isSaveModalOpen()) return;
+      cameraLock = true;
+
+      try {
+        await stopAllCameras();
+        applyMirrorClass(mainVideo);
+        const stream = await requestCameraStream();
         mainStream = stream;
         mainVideo.srcObject = stream;
         await mainVideo.play().catch(() => {});
+        retryCamBtn.style.display = "none";
         setHud(`Ready for ${mode} TIME`, "");
 
         if (!loopRunning) {
@@ -1187,72 +1287,47 @@
           autoScanLoop();
         }
       } catch (e) {
-        setHud("Camera access denied", "err");
+        retryCamBtn.style.display = "inline-block";
+        setHud("Camera permission denied", "err");
       } finally {
-        mainStarting = false;
+        cameraLock = false;
       }
-    }
-
-    function stopMainCamera() {
-      if (mainStream) {
-        mainStream.getTracks().forEach((t) => {
-          try { t.stop(); } catch (_) {}
-        });
-        mainStream = null;
-      }
-      mainVideo.srcObject = null;
-      resetScanCycle();
     }
 
     async function startRegCamera() {
-      if (regStarting || document.visibilityState !== "visible") return;
-      regStarting = true;
-      stopRegCamera();
+      if (cameraLock || document.visibilityState !== "visible") return;
+      cameraLock = true;
 
       try {
+        await stopAllCameras();
         applyMirrorClass(regVideo);
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: facingMode }, width: { ideal: 640 }, height: { ideal: 640 } },
-          audio: false
-        });
+        const stream = await requestCameraStream();
         regStream = stream;
         regVideo.srcObject = stream;
         await regVideo.play().catch(() => {});
         setRegNote("Position single front face clearly in camera", "");
       } catch (e) {
-        setRegNote("Camera permission required", "err");
+        setRegNote("Camera permission denied — Allow in App/Browser settings", "err");
       } finally {
-        regStarting = false;
+        cameraLock = false;
       }
     }
 
-    function stopRegCamera() {
-      if (regStream) {
-        regStream.getTracks().forEach((t) => {
-          try { t.stop(); } catch (_) {}
-        });
-        regStream = null;
-      }
-      regVideo.srcObject = null;
-    }
-
-    document.addEventListener("visibilitychange", () => {
+    document.addEventListener("visibilitychange", async () => {
       if (document.hidden) {
-        stopMainCamera();
-        stopRegCamera();
+        await stopAllCameras();
       } else {
-        setTimeout(() => {
+        setTimeout(async () => {
           if (document.visibilityState === "visible" && modelsLoaded) {
-            if (isSaveModalOpen()) startRegCamera();
-            else startMainCamera();
+            if (isSaveModalOpen()) await startRegCamera();
+            else await startMainCamera();
           }
-        }, 150);
+        }, 180);
       }
     });
 
     window.addEventListener("pagehide", () => {
-      stopMainCamera();
-      stopRegCamera();
+      stopAllCameras();
     });
 
     function showVerifyBadge({ photo, name, subtitle, statusType }) {
@@ -1339,14 +1414,14 @@
       const detectorOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 256, scoreThreshold: 0.5 });
 
       while (loopRunning) {
-        if (!modelsLoaded || document.visibilityState !== "visible" || isSaveModalOpen()) {
+        if (!modelsLoaded || document.visibilityState !== "visible" || isSaveModalOpen() || cameraLock) {
           await sleep(140);
           continue;
         }
 
         if (!mainStream) {
           await startMainCamera();
-          await sleep(160);
+          await sleep(180);
           continue;
         }
 
@@ -1405,7 +1480,7 @@
       const users = getUsers();
 
       if (!users.length || !liveDescriptor) {
-        handleUnknownFace(scannedPhoto);
+        await handleUnknownFace(scannedPhoto);
         return;
       }
 
@@ -1422,7 +1497,22 @@
       }
 
       if (!bestUser || bestDist > 0.52) {
-        handleUnknownFace(scannedPhoto);
+        await handleUnknownFace(scannedPhoto);
+        return;
+      }
+
+      const nowMs = Date.now();
+      if (
+        lastVerifiedUser === bestUser.name &&
+        lastVerifiedMode === mode &&
+        nowMs - lastVerifiedTime < SAME_USER_LOCK_MS
+      ) {
+        faceReticle.classList.remove("scanning");
+        faceReticle.classList.add("verified");
+        setHud(`Already marked: ${bestUser.name}`, "ok");
+        await sleep(1000);
+        resetScanCycle();
+        isCooldown = false;
         return;
       }
 
@@ -1437,7 +1527,7 @@
 
       const logs = getLogs();
       logs.unshift({
-        id: Date.now().toString(),
+        id: nowMs.toString(),
         name: bestUser.name,
         type: mode,
         date: dateKey,
@@ -1445,6 +1535,10 @@
         photo: scannedPhoto
       });
       saveLogs(logs);
+
+      lastVerifiedUser = bestUser.name;
+      lastVerifiedMode = mode;
+      lastVerifiedTime = nowMs;
 
       faceReticle.classList.remove("scanning");
       faceReticle.classList.add("verified");
@@ -1631,6 +1725,10 @@
     }
 
     function buildPdfDocument(dateStr, records) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("PDF engine loading. Check internet connection.");
+        return null;
+      }
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
 
@@ -1668,7 +1766,7 @@
         return;
       }
       const doc = buildPdfDocument(dateStr, records);
-      doc.save(`Attendance_${dateStr}.pdf`);
+      if (doc) doc.save(`Attendance_${dateStr}.pdf`);
     });
 
     document.getElementById("shareDatePdfBtn").addEventListener("click", async () => {
@@ -1680,6 +1778,7 @@
       }
 
       const doc = buildPdfDocument(dateStr, records);
+      if (!doc) return;
       const fileName = `Attendance_${dateStr}.pdf`;
       const blob = doc.output("blob");
       const file = new File([blob], fileName, { type: "application/pdf" });
