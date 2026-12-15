@@ -1,10 +1,11 @@
 {
-  "name": "aura-vision",
+  "name": "aura-face-attendance",
   "version": "1.0.0",
-  "description": "AURA Face Attendance Capacitor App",
+  "description": "AURA Face Attendance Capacitor Android App",
   "private": true,
   "scripts": {
     "cap:sync": "npx cap sync android",
+    "cap:assets": "npx capacitor-assets generate --android",
     "cap:open": "npx cap open android"
   },
   "dependencies": {
