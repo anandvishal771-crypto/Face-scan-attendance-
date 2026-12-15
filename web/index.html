@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AURA — Face Attendance</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --bg-0: #05070d;
+      --bg-1: #0c101d;
+      --surface: rgba(15, 20, 34, 0.82);
+      --surface-solid: #111727;
+      --surface-elevated: #192238;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --in: #10b981;
+      --in-glow: rgba(16, 185, 129, 0.3);
+      --out: #f43f5e;
+      --out-glow: rgba(244, 63, 94, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-0);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(99, 102, 241, 0.16), transparent 45%),
+        var(--bg-0);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px 12px;
+      gap: 10px;
+      position: relative;
+    }
+
+    /* Compact Floating Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #818cf8, #10b981);
+      box-shadow: 0 0 12px #6366f1;
+    }
+
+    .brand-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* 3-Dot Menu */
+    .menu-wrap {
+      position: relative;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      background: #212c47;
+    }
+
+    .dropdown {
+      position: absolute;
+      top: 44px;
+      right: 0;
+      width: 205px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.75);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 50;
+    }
+
+    .dropdown.open {
+      display: flex;
+      animation: popIn 0.16s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .drop-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 11px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+
+    .drop-item svg {
+      color: #a5b4fc;
+      flex-shrink: 0;
+    }
+
+    .drop-item:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    /* Top 2 Mode Buttons: IN TIME & OUT TIME */
+    .mode-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .mode-btn {
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.22s ease;
+    }
+
+    .mode-btn .indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.45;
+    }
+
+    .mode-btn.active-in {
+      color: #ecfdf5;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.26), rgba(5, 150, 105, 0.14));
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 8px 24px var(--in-glow);
+    }
+
+    .mode-btn.active-in .indicator {
+      background: #34d399;
+      opacity: 1;
+      box-shadow: 0 0 10px #34d399;
+    }
+
+    .mode-btn.active-out {
+      color: #fff1f2;
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.26), rgba(225, 29, 72, 0.14));
+      border-color: rgba(244, 63, 94, 0.55);
+      box-shadow: 0 8px 24px var(--out-glow);
+    }
+
+    .mode-btn.active-out .indicator {
+      background: #fb7185;
+      opacity: 1;
+      box-shadow: 0 0 10px #fb7185;
+    }
+
+    /* Full-Height Vertical Camera Window filling down to bottom */
+    .camera-card {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #04060b;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 44%, rgba(4, 6, 11, 0.72) 100%);
+      pointer-events: none;
+    }
+
+    /* Top subtle status pill inside camera */
+    .cam-top-status {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 14px;
+      background: rgba(10, 14, 26, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    .hud-text {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.22);
+      color: #a5b4fc;
+      flex-shrink: 0;
+    }
+
+    .hud-tag.ok {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+    }
+
+    .hud-tag.err {
+      background: rgba(244, 63, 94, 0.24);
+      color: #fda4af;
+    }
+
+    /* Center Front-Face Reticle */
+    .reticle-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .reticle {
+      width: 230px;
+      height: 300px;
+      border-radius: 115px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      position: relative;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .reticle.scanning {
+      border-color: #818cf8;
+      box-shadow: 0 0 30px var(--accent-glow), inset 0 0 24px rgba(99, 102, 241, 0.16);
+    }
+
+    .reticle.verified {
+      border-color: #34d399;
+      box-shadow: 0 0 34px var(--in-glow), inset 0 0 24px rgba(16, 185, 129, 0.2);
+    }
+
+    .reticle.unknown {
+      border-color: #fb7185;
+      box-shadow: 0 0 34px var(--out-glow), inset 0 0 24px rgba(244, 63, 94, 0.2);
+    }
+
+    .scan-laser {
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      top: 12%;
+      background: linear-gradient(90deg, transparent, #818cf8, #38bdf8, transparent);
+      box-shadow: 0 0 12px #818cf8;
+      opacity: 0;
+      border-radius: 999px;
+    }
+
+    .reticle.scanning .scan-laser {
+      opacity: 1;
+      animation: laserSweep 1.35s ease-in-out infinite alternate;
+    }
+
+    @keyframes laserSweep {
+      0% { top: 14%; }
+      100% { top: 84%; }
+    }
+
+    .progress-track {
+      width: 170px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      margin-top: 14px;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .progress-track.visible {
+      opacity: 1;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #34d399);
+      transition: width 0.08s linear;
+    }
+
+    /* Bottom-Left Employee Self-Verification Mini Card */
+    .verify-badge-card {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      max-width: calc(100% - 28px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px 8px 8px;
+      border-radius: 16px;
+      background: rgba(11, 16, 29, 0.88);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+      pointer-events: none;
+      transition: all 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .verify-badge-card.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .verify-badge-card.is-in {
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    .verify-badge-card.is-out {
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    .verify-badge-card.is-unknown {
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    .verify-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      flex-shrink: 0;
+    }
+
+    .verify-info {
+      min-width: 0;
+    }
+
+    .verify-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .verify-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .verify-sub.in { color: #34d399; }
+    .verify-sub.out { color: #fb7185; }
+
+    /* Modal Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 5, 10, 0.78);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 -16px 50px rgba(0, 0, 0, 0.7);
+      animation: sheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(36px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .reg-cam {
+      width: 100%;
+      height: 240px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #05070d;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      box-shadow: 0 8px 22px var(--accent-glow);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-wa {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+    }
+
+    .list-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .row-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .row-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .pill-in {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+
+    .pill-out {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fb7185;
+    }
+
+    .del-link {
+      background: transparent;
+      border: none;
+      color: #fb7185;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 20px 10px;
+    }
+
+    .msg-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .msg-note.ok { color: #34d399; }
+    .msg-note.err { color: #fb7185; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header with 3-Dot Menu -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <div class="brand-title">AURA Vision</div>
+          <div class="brand-sub" id="clockText">Initializing...</div>
+        </div>
+      </div>
+
+      <div class="menu-wrap">
+        <button class="icon-btn" id="menuBtn" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="12" cy="19" r="2" />
+          </svg>
+        </button>
+
+        <div class="dropdown" id="dropdownMenu">
+          <button class="drop-item" id="openSaveFaceBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <line x1="19" y1="8" x2="19" y2="14" />
+              <line x1="22" y1="11" x2="16" y2="11" />
+            </svg>
+            <span>Save Face Data</span>
+          </button>
+
+          <button class="drop-item" id="openSearchDateBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <span>Search</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Top 2 Mode Buttons: IN TIME & OUT TIME -->
+    <div class="mode-bar">
+      <button class="mode-btn active-in" id="btnModeIn" type="button">
+        <span class="indicator"></span>
+        <span>IN TIME</span>
+      </button>
+      <button class="mode-btn" id="btnModeOut" type="button">
+        <span class="indicator"></span>
+        <span>OUT TIME</span>
+      </button>
+    </div>
+
+    <!-- Full-Screen Vertical Camera Window -->
+    <main class="camera-card">
+      <video id="mainVideo" autoplay playsinline muted></video>
+      <div class="vignette"></div>
+
+      <!-- Top Floating Status Strip -->
+      <div class="cam-top-status">
+        <div class="hud-text" id="hudStatus">Loading face models...</div>
+        <span class="hud-tag ok" id="hudModeTag">IN TIME</span>
+      </div>
+
+      <!-- Center Scan Reticle -->
+      <div class="reticle-wrap">
+        <div class="reticle" id="faceReticle">
+          <div class="scan-laser"></div>
+        </div>
+        <div class="progress-track" id="scanProgressWrap">
+          <div class="progress-fill" id="scanProgressFill"></div>
+        </div>
+      </div>
+
+      <!-- Bottom-Left Employee Verification Mini Card -->
+      <div class="verify-badge-card" id="verifyBadgeCard">
+        <img src="" alt="Scanned Face" class="verify-thumb" id="verifyThumb" />
+        <div class="verify-info">
+          <div class="verify-name" id="verifyName">—</div>
+          <div class="verify-sub in" id="verifySub">—</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal 1: Save Face Data -->
+  <div class="modal-backdrop" id="saveFaceModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">Save Face Data</div>
+        <button class="close-btn" data-close="saveFaceModal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="reg-cam">
+        <video id="regVideo" autoplay playsinline muted></video>
+      </div>
+
+      <input type="text" class="input" id="regNameInput" placeholder="Enter full name" />
+      <div class="msg-note" id="regNote">Position single front face clearly in camera</div>
+      <button class="btn btn-primary" id="saveFaceSubmitBtn" disabled>Capture & Save Face</button>
+
+      <div style="margin-top:4px;">
+        <div class="row-meta" style="margin-bottom:8px;">Saved Profiles (<span id="savedUsersCount">0</span>)</div>
+        <div class="list-box" id="savedUsersList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Search Attendance & Download / Share -->
+  <div class="modal-backdrop" id="searchDateModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">Search Attendance</div>
+        <button class="close-btn" data-close="searchDateModal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <input type="date" class="input" id="searchDateInput" />
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="downloadDatePdfBtn">Download PDF</button>
+        <button class="btn btn-wa" id="shareDatePdfBtn">Share PDF</button>
+      </div>
+
+      <div class="list-box" id="dateResultsList"></div>
+    </div>
+  </div>
+
+  <script>
+    const USERS_KEY = "aura_face_users_v2";
+    const LOGS_KEY = "aura_face_logs_v2";
+    const MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights";
+    const SCAN_DURATION_MS = 2700;
+
+    let mode = "IN";
+    let modelsLoaded = false;
+    let mainStream = null;
+    let regStream = null;
+
+    let scanStartTime = null;
+    let scanSamples = [];
+    let isCooldown = false;
+    let loopRunning = false;
+    let badgeHideTimer = null;
+
+    const mainVideo = document.getElementById("mainVideo");
+    const regVideo = document.getElementById("regVideo");
+    const faceReticle = document.getElementById("faceReticle");
+    const scanProgressWrap = document.getElementById("scanProgressWrap");
+    const scanProgressFill = document.getElementById("scanProgressFill");
+    const hudStatus = document.getElementById("hudStatus");
+    const hudModeTag = document.getElementById("hudModeTag");
+
+    const verifyBadgeCard = document.getElementById("verifyBadgeCard");
+    const verifyThumb = document.getElementById("verifyThumb");
+    const verifyName = document.getElementById("verifyName");
+    const verifySub = document.getElementById("verifySub");
+
+    const btnModeIn = document.getElementById("btnModeIn");
+    const btnModeOut = document.getElementById("btnModeOut");
+    const menuBtn = document.getElementById("menuBtn");
+    const dropdownMenu = document.getElementById("dropdownMenu");
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clockText").textContent = now.toLocaleString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+    }
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+    function getLogs() {
+      return JSON.parse(localStorage.getItem(LOGS_KEY) || "[]");
+    }
+    function saveLogs(logs) {
+      localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      resetScanCycle();
+      if (mode === "IN") {
+        btnModeIn.className = "mode-btn active-in";
+        btnModeOut.className = "mode-btn";
+        hudModeTag.textContent = "IN TIME";
+        hudModeTag.className = "hud-tag ok";
+      } else {
+        btnModeIn.className = "mode-btn";
+        btnModeOut.className = "mode-btn active-out";
+        hudModeTag.textContent = "OUT TIME";
+        hudModeTag.className = "hud-tag err";
+      }
+    }
+
+    btnModeIn.addEventListener("click", () => setMode("IN"));
+    btnModeOut.addEventListener("click", () => setMode("OUT"));
+
+    menuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      dropdownMenu.classList.toggle("open");
+    });
+
+    document.addEventListener("click", () => {
+      dropdownMenu.classList.remove("open");
+    });
+
+    function openModal(id) {
+      dropdownMenu.classList.remove("open");
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+      if (id === "saveFaceModal") {
+        stopRegCamera();
+      }
+    }
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    document.getElementById("openSaveFaceBtn").addEventListener("click", async () => {
+      openModal("saveFaceModal");
+      renderSavedUsers();
+      await startRegCamera();
+    });
+
+    document.getElementById("openSearchDateBtn").addEventListener("click", () => {
+      const dateInput = document.getElementById("searchDateInput");
+      if (!dateInput.value) {
+        dateInput.value = toLocalDateInputValue(new Date());
+      }
+      openModal("searchDateModal");
+      renderDateAttendance(dateInput.value);
+    });
+
+    function toLocalDateInputValue(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    async function loadModels() {
+      try {
+        await Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+        ]);
+        modelsLoaded = true;
+        document.getElementById("saveFaceSubmitBtn").disabled = false;
+        setHud("Bring front face in frame for auto scan", "");
+        startMainCamera();
+      } catch (err) {
+        setHud("Failed to load face models. Check connection.", "err");
+      }
+    }
+
+    function setHud(text, tagType = "") {
+      hudStatus.textContent = text;
+      if (tagType === "ok") {
+        hudModeTag.className = "hud-tag ok";
+      } else if (tagType === "err") {
+        hudModeTag.className = "hud-tag err";
+      } else {
+        hudModeTag.className = mode === "IN" ? "hud-tag ok" : "hud-tag err";
+      }
+    }
+
+    function showVerifyBadge({ photo, name, subtitle, statusType }) {
+      if (badgeHideTimer) clearTimeout(badgeHideTimer);
+
+      verifyThumb.src = photo;
+      verifyName.textContent = name;
+      verifySub.textContent = subtitle;
+
+      verifyBadgeCard.classList.remove("is-in", "is-out", "is-unknown");
+      verifySub.classList.remove("in", "out");
+
+      if (statusType === "IN") {
+        verifyBadgeCard.classList.add("is-in");
+        verifySub.classList.add("in");
+      } else if (statusType === "OUT") {
+        verifyBadgeCard.classList.add("is-out");
+        verifySub.classList.add("out");
+      } else {
+        verifyBadgeCard.classList.add("is-unknown");
+        verifySub.classList.add("out");
+      }
+
+      verifyBadgeCard.classList.add("show");
+
+      badgeHideTimer = setTimeout(() => {
+        verifyBadgeCard.classList.remove("show");
+      }, 4500);
+    }
+
+    async function startMainCamera() {
+      try {
+        if (mainStream) return;
+        mainStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 1280 } },
+          audio: false
+        });
+        mainVideo.srcObject = mainStream;
+        mainVideo.onloadedmetadata = () => {
+          if (!loopRunning) {
+            loopRunning = true;
+            autoScanLoop();
+          }
+        };
+      } catch (e) {
+        setHud("Camera access denied", "err");
+      }
+    }
+
+    async function startRegCamera() {
+      stopRegCamera();
+      try {
+        regStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 640 } },
+          audio: false
+        });
+        regVideo.srcObject = regStream;
+      } catch (e) {
+        setRegNote("Camera permission required", "err");
+      }
+    }
+
+    function stopRegCamera() {
+      if (regStream) {
+        regStream.getTracks().forEach((t) => t.stop());
+        regStream = null;
+      }
+      regVideo.srcObject = null;
+    }
+
+    function resetScanCycle() {
+      scanStartTime = null;
+      scanSamples = [];
+      faceReticle.classList.remove("scanning", "verified", "unknown");
+      scanProgressWrap.classList.remove("visible");
+      scanProgressFill.style.width = "0%";
+    }
+
+    function pickPrimaryFrontFace(detections, videoWidth, videoHeight) {
+      if (!detections || !detections.length) return null;
+      if (detections.length === 1) return detections[0];
+
+      const cx = videoWidth / 2;
+      const cy = videoHeight / 2;
+
+      let best = null;
+      let bestScore = Infinity;
+
+      for (const det of detections) {
+        const box = det.detection.box;
+        const faceCenterX = box.x + box.width / 2;
+        const faceCenterY = box.y + box.height / 2;
+
+        const distNorm = Math.hypot((faceCenterX - cx) / videoWidth, (faceCenterY - cy) / videoHeight);
+        const areaNorm = (box.width * box.height) / (videoWidth * videoHeight);
+        const score = distNorm * 1.4 - areaNorm * 0.9;
+
+        if (score < bestScore) {
+          bestScore = score;
+          best = det;
+        }
+      }
+      return best;
+    }
+
+    function captureSnapshot(videoEl) {
+      const c = document.createElement("canvas");
+      c.width = 140;
+      c.height = 140;
+      const ctx = c.getContext("2d");
+      ctx.translate(c.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(videoEl, 0, 0, c.width, c.height);
+      return c.toDataURL("image/jpeg", 0.8);
+    }
+
+    function averageDescriptors(descriptors) {
+      const len = descriptors[0].length;
+      const avg = new Float32Array(len);
+      for (const desc of descriptors) {
+        for (let i = 0; i < len; i++) avg[i] += desc[i];
+      }
+      for (let i = 0; i < len; i++) avg[i] /= descriptors.length;
+      return avg;
+    }
+
+    async function autoScanLoop() {
+      const detectorOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.52 });
+
+      while (loopRunning) {
+        if (!modelsLoaded || isCooldown || document.getElementById("saveFaceModal").classList.contains("open")) {
+          await sleep(180);
+          continue;
+        }
+
+        if (mainVideo.readyState < 2) {
+          await sleep(150);
+          continue;
+        }
+
+        try {
+          const allDetections = await faceapi
+            .detectAllFaces(mainVideo, detectorOpts)
+            .withFaceLandmarks()
+            .withFaceDescriptors();
+
+          const primary = pickPrimaryFrontFace(
+            allDetections,
+            mainVideo.videoWidth || 640,
+            mainVideo.videoHeight || 480
+          );
+
+          if (!primary) {
+            resetScanCycle();
+            setHud(`Ready for ${mode} TIME — align front face`, "");
+            await sleep(140);
+            continue;
+          }
+
+          if (!scanStartTime) {
+            scanStartTime = performance.now();
+            scanSamples = [];
+            faceReticle.classList.remove("verified", "unknown");
+            faceReticle.classList.add("scanning");
+            scanProgressWrap.classList.add("visible");
+          }
+
+          scanSamples.push(primary.descriptor);
+          const elapsed = performance.now() - scanStartTime;
+          const pct = Math.min(100, Math.round((elapsed / SCAN_DURATION_MS) * 100));
+          scanProgressFill.style.width = `${pct}%`;
+          setHud(`Scanning front face... ${((SCAN_DURATION_MS - Math.min(elapsed, SCAN_DURATION_MS)) / 1000).toFixed(1)}s`, "");
+
+          if (elapsed >= SCAN_DURATION_MS) {
+            await finalizeScan(scanSamples.length ? averageDescriptors(scanSamples) : null);
+          }
+        } catch (_) {}
+
+        await sleep(130);
+      }
+    }
+
+    async function finalizeScan(liveDescriptor) {
+      isCooldown = true;
+      scanProgressFill.style.width = "100%";
+
+      const scannedPhoto = captureSnapshot(mainVideo);
+      const users = getUsers();
+
+      if (!users.length || !liveDescriptor) {
+        handleUnknownFace(scannedPhoto);
+        return;
+      }
+
+      let bestUser = null;
+      let bestDist = Infinity;
+
+      for (const user of users) {
+        const stored = new Float32Array(user.descriptor);
+        const dist = faceapi.euclideanDistance(stored, liveDescriptor);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestUser = user;
+        }
+      }
+
+      if (!bestUser || bestDist > 0.5) {
+        handleUnknownFace(scannedPhoto);
+        return;
+      }
+
+      const now = new Date();
+      const dateKey = toLocalDateInputValue(now);
+      const timeLabel = now.toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      });
+
+      const logs = getLogs();
+      logs.unshift({
+        id: Date.now().toString(),
+        name: bestUser.name,
+        type: mode,
+        date: dateKey,
+        time: timeLabel,
+        photo: scannedPhoto
+      });
+      saveLogs(logs);
+
+      faceReticle.classList.remove("scanning");
+      faceReticle.classList.add("verified");
+      setHud(`Verified: ${bestUser.name}`, "ok");
+
+      // Show employee's scanned photo + name in bottom corner for self-verification
+      showVerifyBadge({
+        photo: scannedPhoto,
+        name: bestUser.name,
+        subtitle: `${mode} Verified • ${timeLabel}`,
+        statusType: mode
+      });
+
+      await sleep(2200);
+      resetScanCycle();
+      isCooldown = false;
+    }
+
+    async function handleUnknownFace(scannedPhoto) {
+      faceReticle.classList.remove("scanning");
+      faceReticle.classList.add("unknown");
+      setHud("Unknown Identity — not registered", "err");
+
+      showVerifyBadge({
+        photo: scannedPhoto,
+        name: "Unknown Identity",
+        subtitle: "Not in saved face data",
+        statusType: "UNKNOWN"
+      });
+
+      await sleep(2200);
+      resetScanCycle();
+      isCooldown = false;
+    }
+
+    function sleep(ms) {
+      return new Promise((res) => setTimeout(res, ms));
+    }
+
+    function setRegNote(msg, type = "") {
+      const el = document.getElementById("regNote");
+      el.textContent = msg;
+      el.className = "msg-note" + (type ? " " + type : "");
+    }
+
+    document.getElementById("saveFaceSubmitBtn").addEventListener("click", async () => {
+      const name = document.getElementById("regNameInput").value.trim();
+      if (!name) {
+        setRegNote("Please enter a name first", "err");
+        return;
+      }
+      if (!regStream || regVideo.readyState < 2) {
+        setRegNote("Camera not ready", "err");
+        return;
+      }
+
+      const btn = document.getElementById("saveFaceSubmitBtn");
+      btn.disabled = true;
+      setRegNote("Scanning front face...", "");
+
+      const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.52 });
+      const detections = await faceapi
+        .detectAllFaces(regVideo, opts)
+        .withFaceLandmarks()
+        .withFaceDescriptors();
+
+      const primary = pickPrimaryFrontFace(
+        detections,
+        regVideo.videoWidth || 640,
+        regVideo.videoHeight || 640
+      );
+
+      btn.disabled = false;
+
+      if (!primary) {
+        setRegNote("No clear face detected. Look straight at camera", "err");
+        return;
+      }
+
+      const users = getUsers();
+      const idx = users.findIndex((u) => u.name.toLowerCase() === name.toLowerCase());
+      const profile = {
+        id: Date.now().toString(),
+        name,
+        descriptor: Array.from(primary.descriptor),
+        photo: captureSnapshot(regVideo)
+      };
+
+      if (idx >= 0) users[idx] = profile;
+      else users.push(profile);
+
+      saveUsers(users);
+      document.getElementById("regNameInput").value = "";
+      renderSavedUsers();
+      setRegNote(`Saved face data for ${name}`, "ok");
+    });
+
+    function renderSavedUsers() {
+      const users = getUsers();
+      document.getElementById("savedUsersCount").textContent = users.length;
+      const box = document.getElementById("savedUsersList");
+
+      if (!users.length) {
+        box.innerHTML = `<div class="empty-state">No face data saved yet</div>`;
+        return;
+      }
+
+      box.innerHTML = users
+        .map(
+          (u) => `
+          <div class="row-card">
+            <div class="row-left">
+              <img src="${u.photo}" class="avatar" alt="" />
+              <div>
+                <div class="row-name">${escapeHtml(u.name)}</div>
+                <div class="row-meta">Face enrolled</div>
+              </div>
+            </div>
+            <button class="del-link" onclick="removeSavedUser('${u.id}')">Delete</button>
+          </div>`
+        )
+        .join("");
+    }
+
+    window.removeSavedUser = function (id) {
+      saveUsers(getUsers().filter((u) => u.id !== id));
+      renderSavedUsers();
+    };
+
+    const searchDateInput = document.getElementById("searchDateInput");
+    searchDateInput.addEventListener("change", () => {
+      renderDateAttendance(searchDateInput.value);
+    });
+
+    function getLogsForDate(dateStr) {
+      return getLogs().filter((entry) => entry.date === dateStr);
+    }
+
+    function renderDateAttendance(dateStr) {
+      const box = document.getElementById("dateResultsList");
+      if (!dateStr) {
+        box.innerHTML = `<div class="empty-state">Select a date to view attendance</div>`;
+        return;
+      }
+
+      const records = getLogsForDate(dateStr);
+      if (!records.length) {
+        box.innerHTML = `<div class="empty-state">No attendance records found for ${dateStr}</div>`;
+        return;
+      }
+
+      box.innerHTML = records
+        .map(
+          (r) => `
+          <div class="row-card">
+            <div class="row-left">
+              <img src="${r.photo}" class="avatar" alt="" />
+              <div>
+                <div class="row-name">${escapeHtml(r.name)}</div>
+                <div class="row-meta">${r.date} • ${r.time}</div>
+              </div>
+            </div>
+            <span class="pill ${r.type === "IN" ? "pill-in" : "pill-out"}">${r.type}</span>
+          </div>`
+        )
+        .join("");
+    }
+
+    function buildPdfDocument(dateStr, records) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      doc.setFontSize(16);
+      doc.text("Attendance Report", 14, 18);
+
+      doc.setFontSize(10);
+      doc.setTextColor(110);
+      doc.text(`Date: ${dateStr}   |   Total Entries: ${records.length}`, 14, 25);
+
+      const tableRows = records.map((item, index) => [
+        index + 1,
+        item.name,
+        item.type,
+        item.date,
+        item.time
+      ]);
+
+      doc.autoTable({
+        startY: 32,
+        head: [["#", "Name", "Status", "Date", "Time"]],
+        body: tableRows,
+        theme: "grid",
+        headStyles: { fillColor: [17, 23, 39] }
+      });
+
+      return doc;
+    }
+
+    document.getElementById("downloadDatePdfBtn").addEventListener("click", () => {
+      const dateStr = searchDateInput.value;
+      const records = getLogsForDate(dateStr);
+      if (!records.length) {
+        alert("No attendance records for selected date.");
+        return;
+      }
+      const doc = buildPdfDocument(dateStr, records);
+      doc.save(`Attendance_${dateStr}.pdf`);
+    });
+
+    document.getElementById("shareDatePdfBtn").addEventListener("click", async () => {
+      const dateStr = searchDateInput.value;
+      const records = getLogsForDate(dateStr);
+      if (!records.length) {
+        alert("No attendance records to share for selected date.");
+        return;
+      }
+
+      const doc = buildPdfDocument(dateStr, records);
+      const fileName = `Attendance_${dateStr}.pdf`;
+      const blob = doc.output("blob");
+      const file = new File([blob], fileName, { type: "application/pdf" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: `Attendance ${dateStr}`,
+            text: `Attendance report for ${dateStr}`
+          });
+          return;
+        } catch (err) {
+          if (err.name === "AbortError") return;
+        }
+      }
+
+      doc.save(fileName);
+      const textSummary = records
+        .map((r, i) => `${i + 1}. ${r.name} - ${r.type} (${r.time})`)
+        .join("\n");
+      window.open(
+        `https://wa.me/?text=${encodeURIComponent(`Attendance (${dateStr}):\n${textSummary}`)}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadModels();
+    });
+  </script>
+</body>
+</html>
