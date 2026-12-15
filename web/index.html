@@ -11,7 +11,7 @@
     :root {
       --bg-0: #05070d;
       --bg-1: #0c101d;
-      --surface: rgba(15, 20, 34, 0.82);
+      --surface: rgba(15, 20, 34, 0.84);
       --surface-solid: #111727;
       --surface-elevated: #192238;
       --border: rgba(255, 255, 255, 0.09);
@@ -49,6 +49,43 @@
         var(--bg-0);
     }
 
+    /* Splash Screen */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: #05070d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    .splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo {
+      width: 128px;
+      height: 128px;
+      border-radius: 28px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 20px 50px rgba(99, 102, 241, 0.25);
+      background: #111727;
+    }
+
+    .splash-credit {
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
     .app {
       width: 100%;
       max-width: 480px;
@@ -60,7 +97,7 @@
       position: relative;
     }
 
-    /* Compact Floating Header */
+    /* Header */
     .header {
       display: flex;
       align-items: center;
@@ -80,12 +117,13 @@
       gap: 10px;
     }
 
-    .brand-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #818cf8, #10b981);
-      box-shadow: 0 0 12px #6366f1;
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      background: #111727;
     }
 
     .brand-title {
@@ -126,7 +164,7 @@
       position: absolute;
       top: 44px;
       right: 0;
-      width: 205px;
+      width: 220px;
       background: var(--surface-solid);
       border: 1px solid var(--border-strong);
       border-radius: 16px;
@@ -155,7 +193,7 @@
       color: var(--text);
       padding: 11px 12px;
       border-radius: 11px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 500;
       display: flex;
       align-items: center;
@@ -174,7 +212,7 @@
       background: rgba(255, 255, 255, 0.07);
     }
 
-    /* Top 2 Mode Buttons: IN TIME & OUT TIME */
+    /* Top 2 Mode Buttons */
     .mode-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -235,7 +273,7 @@
       box-shadow: 0 0 10px #fb7185;
     }
 
-    /* Full-Height Vertical Camera Window filling down to bottom */
+    /* Full-Height Vertical Camera Window */
     .camera-card {
       position: relative;
       width: 100%;
@@ -252,18 +290,41 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transform: scaleX(-1);
+      display: none;
+    }
+
+    video.active-cam {
       display: block;
+    }
+
+    video.mirrored {
+      transform: scaleX(-1);
+    }
+
+    /* App Icon Standby Overlay when camera is off / no face in front */
+    .cam-standby-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 1;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      background: #060913;
+    }
+
+    .cam-standby-img.hidden-standby {
+      opacity: 0;
     }
 
     .vignette {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at center, transparent 44%, rgba(4, 6, 11, 0.72) 100%);
+      background: radial-gradient(circle at center, transparent 46%, rgba(4, 6, 11, 0.68) 100%);
       pointer-events: none;
     }
 
-    /* Top subtle status pill inside camera */
     .cam-top-status {
       position: absolute;
       top: 14px;
@@ -275,10 +336,11 @@
       gap: 8px;
       padding: 9px 14px;
       border-radius: 14px;
-      background: rgba(10, 14, 26, 0.72);
+      background: rgba(10, 14, 26, 0.78);
       backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       pointer-events: none;
+      z-index: 5;
     }
 
     .hud-text {
@@ -310,7 +372,7 @@
       color: #fda4af;
     }
 
-    /* Center Front-Face Reticle */
+    /* Center Scan Reticle */
     .reticle-wrap {
       position: absolute;
       inset: 0;
@@ -319,12 +381,13 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
+      z-index: 4;
     }
 
     .reticle {
-      width: 230px;
-      height: 300px;
-      border-radius: 115px;
+      width: 224px;
+      height: 292px;
+      border-radius: 112px;
       border: 1.5px solid rgba(255, 255, 255, 0.28);
       position: relative;
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
@@ -389,12 +452,12 @@
       transition: width 0.08s linear;
     }
 
-    /* Bottom-Left Employee Self-Verification Mini Card */
+    /* Bottom-Left Employee Verification Mini Card */
     .verify-badge-card {
       position: absolute;
       left: 14px;
       bottom: 14px;
-      max-width: calc(100% - 28px);
+      max-width: calc(100% - 82px);
       display: flex;
       align-items: center;
       gap: 10px;
@@ -408,6 +471,7 @@
       transform: translateY(14px) scale(0.96);
       pointer-events: none;
       transition: all 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 6;
     }
 
     .verify-badge-card.show {
@@ -419,10 +483,7 @@
       border-color: rgba(16, 185, 129, 0.55);
     }
 
-    .verify-badge-card.is-out {
-      border-color: rgba(244, 63, 94, 0.55);
-    }
-
+    .verify-badge-card.is-out,
     .verify-badge-card.is-unknown {
       border-color: rgba(244, 63, 94, 0.55);
     }
@@ -458,6 +519,30 @@
     .verify-sub.in { color: #34d399; }
     .verify-sub.out { color: #fb7185; }
 
+    /* Bottom-Right Camera Flip SVG Button */
+    .flip-cam-btn {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(12, 17, 31, 0.84);
+      backdrop-filter: blur(14px);
+      color: #f8fafc;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 7;
+      transition: transform 0.16s ease, background 0.2s ease;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .flip-cam-btn:active {
+      transform: scale(0.93) rotate(-25deg);
+    }
+
     /* Modal Sheets */
     .modal-backdrop {
       position: fixed;
@@ -478,15 +563,15 @@
     .sheet {
       width: 100%;
       max-width: 460px;
-      max-height: 86vh;
+      max-height: 90vh;
       overflow-y: auto;
       background: var(--surface-solid);
       border: 1px solid var(--border-strong);
       border-radius: 26px;
-      padding: 20px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       box-shadow: 0 -16px 50px rgba(0, 0, 0, 0.7);
       animation: sheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -519,14 +604,16 @@
       cursor: pointer;
     }
 
+    /* Taller Save Face Camera Box */
     .reg-cam {
       width: 100%;
-      height: 240px;
-      border-radius: 18px;
+      height: 340px;
+      border-radius: 20px;
       overflow: hidden;
       background: #05070d;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       position: relative;
+      flex-shrink: 0;
     }
 
     .input {
@@ -611,6 +698,20 @@
       min-width: 0;
     }
 
+    .alpha-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #a5b4fc;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
     .avatar {
       width: 38px;
       height: 38px;
@@ -678,11 +779,17 @@
   </style>
 </head>
 <body>
+  <!-- Startup Splash Screen -->
+  <div class="splash-screen" id="splashScreen">
+    <img src="1000268356.png" alt="AURA Logo" class="splash-logo" data-app-icon />
+    <div class="splash-credit">by Vishal Anand</div>
+  </div>
+
   <div class="app">
     <!-- Top Header with 3-Dot Menu -->
     <header class="header">
       <div class="brand">
-        <span class="brand-dot"></span>
+        <img src="1000268356.png" alt="App Icon" class="brand-icon" data-app-icon />
         <div>
           <div class="brand-title">AURA Vision</div>
           <div class="brand-sub" id="clockText">Initializing...</div>
@@ -709,6 +816,16 @@
             <span>Save Face Data</span>
           </button>
 
+          <button class="drop-item" id="openEmployeesBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Saved Employees</span>
+          </button>
+
           <button class="drop-item" id="openSearchDateBtn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8" />
@@ -732,18 +849,17 @@
       </button>
     </div>
 
-    <!-- Full-Screen Vertical Camera Window -->
-    <main class="camera-card">
-      <video id="mainVideo" autoplay playsinline muted></video>
+    <!-- Full-Height Vertical Camera Window -->
+    <main class="camera-card" id="mainCameraCard">
+      <video id="mainVideo" class="mirrored" autoplay playsinline muted></video>
+      <img src="1000268356.png" alt="App Standby Icon" class="cam-standby-img" id="mainStandbyImg" data-app-icon />
       <div class="vignette"></div>
 
-      <!-- Top Floating Status Strip -->
       <div class="cam-top-status">
         <div class="hud-text" id="hudStatus">Loading face models...</div>
         <span class="hud-tag ok" id="hudModeTag">IN TIME</span>
       </div>
 
-      <!-- Center Scan Reticle -->
       <div class="reticle-wrap">
         <div class="reticle" id="faceReticle">
           <div class="scan-laser"></div>
@@ -753,7 +869,6 @@
         </div>
       </div>
 
-      <!-- Bottom-Left Employee Verification Mini Card -->
       <div class="verify-badge-card" id="verifyBadgeCard">
         <img src="" alt="Scanned Face" class="verify-thumb" id="verifyThumb" />
         <div class="verify-info">
@@ -761,6 +876,16 @@
           <div class="verify-sub in" id="verifySub">—</div>
         </div>
       </div>
+
+      <!-- Bottom-Right Camera Flip Button -->
+      <button type="button" class="flip-cam-btn" id="mainFlipCamBtn" aria-label="Flip Camera">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+          <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
+          <polyline points="17 14 14 17 17 20" />
+          <polyline points="7 4 10 7 7 10" />
+        </svg>
+      </button>
     </main>
   </div>
 
@@ -778,21 +903,41 @@
       </div>
 
       <div class="reg-cam">
-        <video id="regVideo" autoplay playsinline muted></video>
+        <video id="regVideo" class="mirrored" autoplay playsinline muted></video>
+        <img src="1000268356.png" alt="Reg Standby Icon" class="cam-standby-img" id="regStandbyImg" data-app-icon />
+        <button type="button" class="flip-cam-btn" id="regFlipCamBtn" aria-label="Flip Camera">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+            <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
+            <polyline points="17 14 14 17 17 20" />
+            <polyline points="7 4 10 7 7 10" />
+          </svg>
+        </button>
       </div>
 
       <input type="text" class="input" id="regNameInput" placeholder="Enter full name" />
       <div class="msg-note" id="regNote">Position single front face clearly in camera</div>
       <button class="btn btn-primary" id="saveFaceSubmitBtn" disabled>Capture & Save Face</button>
-
-      <div style="margin-top:4px;">
-        <div class="row-meta" style="margin-bottom:8px;">Saved Profiles (<span id="savedUsersCount">0</span>)</div>
-        <div class="list-box" id="savedUsersList"></div>
-      </div>
     </div>
   </div>
 
-  <!-- Modal 2: Search Attendance & Download / Share -->
+  <!-- Modal 2: Saved Employees (Alphabetical by Initial) -->
+  <div class="modal-backdrop" id="employeesModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">Saved Employees (<span id="empCount">0</span>)</div>
+        <button class="close-btn" data-close="employeesModal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="list-box" id="employeesAlphabetList"></div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Search Attendance & Download / Share -->
   <div class="modal-backdrop" id="searchDateModal">
     <div class="sheet">
       <div class="sheet-head">
@@ -817,24 +962,52 @@
   </div>
 
   <script>
-    const USERS_KEY = "aura_face_users_v2";
-    const LOGS_KEY = "aura_face_logs_v2";
+    const ICON_SRC = "1000268356.png";
+    const FALLBACK_SVG =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+          <rect width="256" height="256" rx="48" fill="#080c16"/>
+          <circle cx="128" cy="128" r="76" fill="none" stroke="#6366f1" stroke-width="4"/>
+          <circle cx="128" cy="108" r="24" fill="none" stroke="#34d399" stroke-width="4"/>
+          <path d="M76 184c10-26 30-40 52-40s42 14 52 40" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>
+        </svg>`
+      );
+
+    document.querySelectorAll("img[data-app-icon]").forEach((img) => {
+      img.src = ICON_SRC;
+      img.addEventListener("error", () => {
+        if (img.src !== FALLBACK_SVG) img.src = FALLBACK_SVG;
+      });
+    });
+
+    const USERS_KEY = "aura_face_users_v3";
+    const LOGS_KEY = "aura_face_logs_v3";
     const MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights";
     const SCAN_DURATION_MS = 2700;
 
     let mode = "IN";
+    let facingMode = "user";
     let modelsLoaded = false;
+
     let mainStream = null;
     let regStream = null;
+    let mainStarting = false;
+    let regStarting = false;
 
     let scanStartTime = null;
     let scanSamples = [];
     let isCooldown = false;
     let loopRunning = false;
+    let noFaceStreak = 0;
     let badgeHideTimer = null;
 
+    const splashScreen = document.getElementById("splashScreen");
     const mainVideo = document.getElementById("mainVideo");
     const regVideo = document.getElementById("regVideo");
+    const mainStandbyImg = document.getElementById("mainStandbyImg");
+    const regStandbyImg = document.getElementById("regStandbyImg");
+
     const faceReticle = document.getElementById("faceReticle");
     const scanProgressWrap = document.getElementById("scanProgressWrap");
     const scanProgressFill = document.getElementById("scanProgressFill");
@@ -850,6 +1023,10 @@
     const btnModeOut = document.getElementById("btnModeOut");
     const menuBtn = document.getElementById("menuBtn");
     const dropdownMenu = document.getElementById("dropdownMenu");
+
+    setTimeout(() => {
+      splashScreen.classList.add("hide");
+    }, 1500);
 
     function updateClock() {
       const now = new Date();
@@ -877,6 +1054,15 @@
       localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
     }
 
+    function applyMirrorClass(videoEl) {
+      if (facingMode === "user") videoEl.classList.add("mirrored");
+      else videoEl.classList.remove("mirrored");
+    }
+
+    function isSaveModalOpen() {
+      return document.getElementById("saveFaceModal").classList.contains("open");
+    }
+
     function setMode(newMode) {
       mode = newMode;
       resetScanCycle();
@@ -890,6 +1076,9 @@
         btnModeOut.className = "mode-btn active-out";
         hudModeTag.textContent = "OUT TIME";
         hudModeTag.className = "hud-tag err";
+      }
+      if (modelsLoaded && !mainStream && !isSaveModalOpen()) {
+        startMainCamera();
       }
     }
 
@@ -914,6 +1103,9 @@
       document.getElementById(id).classList.remove("open");
       if (id === "saveFaceModal") {
         stopRegCamera();
+        if (modelsLoaded && document.visibilityState === "visible") {
+          startMainCamera();
+        }
       }
     }
 
@@ -922,9 +1114,14 @@
     });
 
     document.getElementById("openSaveFaceBtn").addEventListener("click", async () => {
+      stopMainCamera();
       openModal("saveFaceModal");
-      renderSavedUsers();
       await startRegCamera();
+    });
+
+    document.getElementById("openEmployeesBtn").addEventListener("click", () => {
+      renderAlphabeticalEmployees();
+      openModal("employeesModal");
     });
 
     document.getElementById("openSearchDateBtn").addEventListener("click", () => {
@@ -935,6 +1132,19 @@
       openModal("searchDateModal");
       renderDateAttendance(dateInput.value);
     });
+
+    async function flipCamera() {
+      facingMode = facingMode === "user" ? "environment" : "user";
+      resetScanCycle();
+      if (isSaveModalOpen()) {
+        await startRegCamera();
+      } else {
+        await startMainCamera();
+      }
+    }
+
+    document.getElementById("mainFlipCamBtn").addEventListener("click", flipCamera);
+    document.getElementById("regFlipCamBtn").addEventListener("click", flipCamera);
 
     function toLocalDateInputValue(dateObj) {
       const y = dateObj.getFullYear();
@@ -952,10 +1162,10 @@
         ]);
         modelsLoaded = true;
         document.getElementById("saveFaceSubmitBtn").disabled = false;
-        setHud("Bring front face in frame for auto scan", "");
+        setHud("Standby — bring face to start camera", "");
         startMainCamera();
       } catch (err) {
-        setHud("Failed to load face models. Check connection.", "err");
+        setHud("Failed to load face models", "err");
       }
     }
 
@@ -970,6 +1180,124 @@
       }
     }
 
+    function setMainCamVisual(live) {
+      if (live) {
+        mainVideo.classList.add("active-cam");
+        mainStandbyImg.classList.add("hidden-standby");
+      } else {
+        mainVideo.classList.remove("active-cam");
+        mainStandbyImg.classList.remove("hidden-standby");
+      }
+    }
+
+    function setRegCamVisual(live) {
+      if (live) {
+        regVideo.classList.add("active-cam");
+        regStandbyImg.classList.add("hidden-standby");
+      } else {
+        regVideo.classList.remove("active-cam");
+        regStandbyImg.classList.remove("hidden-standby");
+      }
+    }
+
+    async function startMainCamera() {
+      if (mainStarting || document.visibilityState !== "visible" || isSaveModalOpen()) return;
+      mainStarting = true;
+      stopMainCamera(false);
+
+      try {
+        applyMirrorClass(mainVideo);
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facingMode }, width: { ideal: 640 }, height: { ideal: 640 } },
+          audio: false
+        });
+        mainStream = stream;
+        mainVideo.srcObject = stream;
+        await mainVideo.play().catch(() => {});
+        setMainCamVisual(true);
+        noFaceStreak = 0;
+
+        if (!loopRunning) {
+          loopRunning = true;
+          autoScanLoop();
+        }
+      } catch (e) {
+        setMainCamVisual(false);
+        setHud("Camera access denied", "err");
+      } finally {
+        mainStarting = false;
+      }
+    }
+
+    function stopMainCamera(updateText = true) {
+      if (mainStream) {
+        mainStream.getTracks().forEach((t) => {
+          try { t.stop(); } catch (_) {}
+        });
+        mainStream = null;
+      }
+      mainVideo.srcObject = null;
+      setMainCamVisual(false);
+      resetScanCycle();
+      if (updateText && modelsLoaded) {
+        setHud("Camera off — no face in front", "");
+      }
+    }
+
+    async function startRegCamera() {
+      if (regStarting || document.visibilityState !== "visible") return;
+      regStarting = true;
+      stopRegCamera();
+
+      try {
+        applyMirrorClass(regVideo);
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facingMode }, width: { ideal: 640 }, height: { ideal: 640 } },
+          audio: false
+        });
+        regStream = stream;
+        regVideo.srcObject = stream;
+        await regVideo.play().catch(() => {});
+        setRegCamVisual(true);
+        setRegNote("Position single front face clearly in camera", "");
+      } catch (e) {
+        setRegCamVisual(false);
+        setRegNote("Camera permission required", "err");
+      } finally {
+        regStarting = false;
+      }
+    }
+
+    function stopRegCamera() {
+      if (regStream) {
+        regStream.getTracks().forEach((t) => {
+          try { t.stop(); } catch (_) {}
+        });
+        regStream = null;
+      }
+      regVideo.srcObject = null;
+      setRegCamVisual(false);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopMainCamera(false);
+        stopRegCamera();
+      } else {
+        setTimeout(() => {
+          if (document.visibilityState === "visible" && modelsLoaded) {
+            if (isSaveModalOpen()) startRegCamera();
+            else startMainCamera();
+          }
+        }, 250);
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      stopMainCamera(false);
+      stopRegCamera();
+    });
+
     function showVerifyBadge({ photo, name, subtitle, statusType }) {
       if (badgeHideTimer) clearTimeout(badgeHideTimer);
 
@@ -983,11 +1311,8 @@
       if (statusType === "IN") {
         verifyBadgeCard.classList.add("is-in");
         verifySub.classList.add("in");
-      } else if (statusType === "OUT") {
-        verifyBadgeCard.classList.add("is-out");
-        verifySub.classList.add("out");
       } else {
-        verifyBadgeCard.classList.add("is-unknown");
+        verifyBadgeCard.classList.add("is-out");
         verifySub.classList.add("out");
       }
 
@@ -996,46 +1321,6 @@
       badgeHideTimer = setTimeout(() => {
         verifyBadgeCard.classList.remove("show");
       }, 4500);
-    }
-
-    async function startMainCamera() {
-      try {
-        if (mainStream) return;
-        mainStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 1280 } },
-          audio: false
-        });
-        mainVideo.srcObject = mainStream;
-        mainVideo.onloadedmetadata = () => {
-          if (!loopRunning) {
-            loopRunning = true;
-            autoScanLoop();
-          }
-        };
-      } catch (e) {
-        setHud("Camera access denied", "err");
-      }
-    }
-
-    async function startRegCamera() {
-      stopRegCamera();
-      try {
-        regStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 640 } },
-          audio: false
-        });
-        regVideo.srcObject = regStream;
-      } catch (e) {
-        setRegNote("Camera permission required", "err");
-      }
-    }
-
-    function stopRegCamera() {
-      if (regStream) {
-        regStream.getTracks().forEach((t) => t.stop());
-        regStream = null;
-      }
-      regVideo.srcObject = null;
     }
 
     function resetScanCycle() {
@@ -1052,7 +1337,6 @@
 
       const cx = videoWidth / 2;
       const cy = videoHeight / 2;
-
       let best = null;
       let bestScore = Infinity;
 
@@ -1060,11 +1344,9 @@
         const box = det.detection.box;
         const faceCenterX = box.x + box.width / 2;
         const faceCenterY = box.y + box.height / 2;
-
         const distNorm = Math.hypot((faceCenterX - cx) / videoWidth, (faceCenterY - cy) / videoHeight);
         const areaNorm = (box.width * box.height) / (videoWidth * videoHeight);
         const score = distNorm * 1.4 - areaNorm * 0.9;
-
         if (score < bestScore) {
           bestScore = score;
           best = det;
@@ -1078,8 +1360,10 @@
       c.width = 140;
       c.height = 140;
       const ctx = c.getContext("2d");
-      ctx.translate(c.width, 0);
-      ctx.scale(-1, 1);
+      if (facingMode === "user") {
+        ctx.translate(c.width, 0);
+        ctx.scale(-1, 1);
+      }
       ctx.drawImage(videoEl, 0, 0, c.width, c.height);
       return c.toDataURL("image/jpeg", 0.8);
     }
@@ -1098,13 +1382,18 @@
       const detectorOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.52 });
 
       while (loopRunning) {
-        if (!modelsLoaded || isCooldown || document.getElementById("saveFaceModal").classList.contains("open")) {
-          await sleep(180);
+        if (!modelsLoaded || document.visibilityState !== "visible" || isSaveModalOpen()) {
+          await sleep(220);
           continue;
         }
 
-        if (mainVideo.readyState < 2) {
-          await sleep(150);
+        if (!mainStream) {
+          await sleep(250);
+          continue;
+        }
+
+        if (isCooldown || mainVideo.readyState < 2) {
+          await sleep(160);
           continue;
         }
 
@@ -1117,15 +1406,22 @@
           const primary = pickPrimaryFrontFace(
             allDetections,
             mainVideo.videoWidth || 640,
-            mainVideo.videoHeight || 480
+            mainVideo.videoHeight || 640
           );
 
           if (!primary) {
             resetScanCycle();
-            setHud(`Ready for ${mode} TIME — align front face`, "");
-            await sleep(140);
+            noFaceStreak++;
+            if (noFaceStreak >= 8) {
+              stopMainCamera(true);
+            } else {
+              setHud(`Ready for ${mode} TIME — bring face in front`, "");
+            }
+            await sleep(160);
             continue;
           }
+
+          noFaceStreak = 0;
 
           if (!scanStartTime) {
             scanStartTime = performance.now();
@@ -1146,7 +1442,7 @@
           }
         } catch (_) {}
 
-        await sleep(130);
+        await sleep(140);
       }
     }
 
@@ -1203,7 +1499,6 @@
       faceReticle.classList.add("verified");
       setHud(`Verified: ${bestUser.name}`, "ok");
 
-      // Show employee's scanned photo + name in bottom corner for self-verification
       showVerifyBadge({
         photo: scannedPhoto,
         name: bestUser.name,
@@ -1291,40 +1586,43 @@
 
       saveUsers(users);
       document.getElementById("regNameInput").value = "";
-      renderSavedUsers();
       setRegNote(`Saved face data for ${name}`, "ok");
     });
 
-    function renderSavedUsers() {
-      const users = getUsers();
-      document.getElementById("savedUsersCount").textContent = users.length;
-      const box = document.getElementById("savedUsersList");
+    function renderAlphabeticalEmployees() {
+      const users = getUsers().slice().sort((a, b) =>
+        a.name.trim().localeCompare(b.name.trim(), undefined, { sensitivity: "base" })
+      );
+      document.getElementById("empCount").textContent = users.length;
+      const box = document.getElementById("employeesAlphabetList");
 
       if (!users.length) {
-        box.innerHTML = `<div class="empty-state">No face data saved yet</div>`;
+        box.innerHTML = `<div class="empty-state">No employees saved yet</div>`;
         return;
       }
 
       box.innerHTML = users
-        .map(
-          (u) => `
-          <div class="row-card">
-            <div class="row-left">
-              <img src="${u.photo}" class="avatar" alt="" />
-              <div>
-                <div class="row-name">${escapeHtml(u.name)}</div>
-                <div class="row-meta">Face enrolled</div>
+        .map((u) => {
+          const initial = (u.name.trim().charAt(0) || "?").toUpperCase();
+          return `
+            <div class="row-card">
+              <div class="row-left">
+                <div class="alpha-badge">${escapeHtml(initial)}</div>
+                <img src="${u.photo}" class="avatar" alt="" />
+                <div>
+                  <div class="row-name">${escapeHtml(u.name)}</div>
+                  <div class="row-meta">Initial: ${escapeHtml(initial)}</div>
+                </div>
               </div>
-            </div>
-            <button class="del-link" onclick="removeSavedUser('${u.id}')">Delete</button>
-          </div>`
-        )
+              <button class="del-link" onclick="removeSavedUser('${u.id}')">Delete</button>
+            </div>`;
+        })
         .join("");
     }
 
     window.removeSavedUser = function (id) {
       saveUsers(getUsers().filter((u) => u.id !== id));
-      renderSavedUsers();
+      renderAlphabeticalEmployees();
     };
 
     const searchDateInput = document.getElementById("searchDateInput");
