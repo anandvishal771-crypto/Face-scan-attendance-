@@ -25,6 +25,16 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
+      - name: Setup Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
       - name: Install dependencies
         run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 
@@ -37,11 +47,27 @@ jobs:
       - name: Sync web assets to Android
         run: npx cap sync android
 
-      - name: Build Debug APK
+      - name: Build Debug APK with retry for 429 rate limit
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --stop || true
+
+          success=0
+          for attempt in 1 2 3 4; do
+            echo "Gradle build attempt $attempt..."
+            if ./gradlew assembleDebug --no-daemon; then
+              success=1
+              break
+            fi
+            echo "Attempt $attempt failed (possibly 429 rate limit). Waiting before retry..."
+            sleep $((attempt * 15))
+          done
+
+          if [ "$success" -ne 1 ]; then
+            echo "Trying offline build from cached dependencies..."
+            ./gradlew assembleDebug --offline --no-daemon
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
