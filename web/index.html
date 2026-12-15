@@ -438,7 +438,7 @@
       position: absolute;
       left: 14px;
       bottom: 14px;
-      max-width: calc(100% - 82px);
+      max-width: calc(100% - 140px);
       display: flex;
       align-items: center;
       gap: 10px;
@@ -500,6 +500,51 @@
     .verify-sub.in { color: #34d399; }
     .verify-sub.out { color: #fb7185; }
 
+    /* Bottom-Right Live Scan Mini Window + Name */
+    .live-scan-corner {
+      position: absolute;
+      right: 14px;
+      bottom: 68px;
+      width: 96px;
+      border-radius: 16px;
+      background: rgba(10, 14, 26, 0.9);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(129, 140, 248, 0.7);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      padding: 5px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .live-scan-corner.active {
+      display: flex;
+    }
+
+    .live-scan-img {
+      width: 100%;
+      height: 76px;
+      border-radius: 11px;
+      object-fit: cover;
+      background: #05070d;
+      display: block;
+    }
+
+    .live-scan-name {
+      width: 100%;
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 1px 2px;
+    }
+
     /* Bottom-Right Camera Flip SVG Button */
     .flip-cam-btn {
       position: absolute;
@@ -533,7 +578,7 @@
       display: none;
       align-items: flex-end;
       justify-content: center;
-      padding: 12px;
+      padding: 10px;
       z-index: 100;
     }
 
@@ -544,15 +589,15 @@
     .sheet {
       width: 100%;
       max-width: 460px;
-      max-height: 90vh;
+      max-height: 95dvh;
       overflow-y: auto;
       background: var(--surface-solid);
       border: 1px solid var(--border-strong);
       border-radius: 26px;
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       box-shadow: 0 -16px 50px rgba(0, 0, 0, 0.7);
       animation: sheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -585,11 +630,13 @@
       cursor: pointer;
     }
 
-    /* Taller Save Face Camera Box */
+    /* Vertical Full-Height Camera Box for Save Face Data */
     .reg-cam {
       width: 100%;
-      height: 340px;
-      border-radius: 20px;
+      height: 62dvh;
+      min-height: 360px;
+      max-height: 540px;
+      border-radius: 22px;
       overflow: hidden;
       background: #05070d;
       border: 1px solid var(--border-strong);
@@ -775,7 +822,7 @@
       </div>
 
       <div class="menu-wrap">
-        <button class="icon-btn" id="menuBtn" aria-label="Menu">
+        <button class="icon-btn" id="menuBtn" aria-label="Menu" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
             <circle cx="12" cy="5" r="2" />
             <circle cx="12" cy="12" r="2" />
@@ -784,7 +831,7 @@
         </button>
 
         <div class="dropdown" id="dropdownMenu">
-          <button class="drop-item" id="openSaveFaceBtn">
+          <button class="drop-item" id="openSaveFaceBtn" type="button">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
               <circle cx="9" cy="7" r="4" />
@@ -794,7 +841,7 @@
             <span>Save Face Data</span>
           </button>
 
-          <button class="drop-item" id="openEmployeesBtn">
+          <button class="drop-item" id="openEmployeesBtn" type="button">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
               <circle cx="9" cy="7" r="4" />
@@ -804,7 +851,7 @@
             <span>Saved Employees</span>
           </button>
 
-          <button class="drop-item" id="openSearchDateBtn">
+          <button class="drop-item" id="openSearchDateBtn" type="button">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -855,6 +902,12 @@
         </div>
       </div>
 
+      <!-- Bottom-Right Live Scan Preview + Name -->
+      <div class="live-scan-corner" id="liveScanCorner">
+        <img src="" alt="Live Face" class="live-scan-img" id="liveScanImg" />
+        <div class="live-scan-name" id="liveScanName">Scanning...</div>
+      </div>
+
       <!-- Bottom-Right Camera Flip Button -->
       <button type="button" class="flip-cam-btn" id="mainFlipCamBtn" aria-label="Flip Camera">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -872,7 +925,7 @@
     <div class="sheet">
       <div class="sheet-head">
         <div class="sheet-title">Save Face Data</div>
-        <button class="close-btn" data-close="saveFaceModal" aria-label="Close">
+        <button class="close-btn" data-close="saveFaceModal" aria-label="Close" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
@@ -894,7 +947,7 @@
 
       <input type="text" class="input" id="regNameInput" placeholder="Enter full name" />
       <div class="msg-note" id="regNote">Position single front face clearly in camera</div>
-      <button class="btn btn-primary" id="saveFaceSubmitBtn" disabled>Capture & Save Face (1s)</button>
+      <button class="btn btn-primary" id="saveFaceSubmitBtn" type="button" disabled>Capture & Save Face (1s)</button>
     </div>
   </div>
 
@@ -903,7 +956,7 @@
     <div class="sheet">
       <div class="sheet-head">
         <div class="sheet-title">Saved Employees (<span id="empCount">0</span>)</div>
-        <button class="close-btn" data-close="employeesModal" aria-label="Close">
+        <button class="close-btn" data-close="employeesModal" aria-label="Close" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
@@ -919,7 +972,7 @@
     <div class="sheet">
       <div class="sheet-head">
         <div class="sheet-title">Search Attendance</div>
-        <button class="close-btn" data-close="searchDateModal" aria-label="Close">
+        <button class="close-btn" data-close="searchDateModal" aria-label="Close" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
@@ -930,8 +983,8 @@
       <input type="date" class="input" id="searchDateInput" />
 
       <div class="btn-row">
-        <button class="btn btn-secondary" id="downloadDatePdfBtn">Download PDF</button>
-        <button class="btn btn-wa" id="shareDatePdfBtn">Share PDF</button>
+        <button class="btn btn-secondary" id="downloadDatePdfBtn" type="button">Download PDF</button>
+        <button class="btn btn-wa" id="shareDatePdfBtn" type="button">Share PDF</button>
       </div>
 
       <div class="list-box" id="dateResultsList"></div>
@@ -1000,7 +1053,6 @@
     const MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights";
     const SCAN_DURATION_MS = 1000;
     const REGISTER_SCAN_MS = 1000;
-    const SAME_USER_LOCK_MS = 8000;
 
     let mode = "IN";
     let facingMode = "user";
@@ -1016,9 +1068,10 @@
     let loopRunning = false;
     let badgeHideTimer = null;
 
-    let lastVerifiedUser = "";
-    let lastVerifiedMode = "";
-    let lastVerifiedTime = 0;
+    /* Step-by-step Back Navigation Stack */
+    let navStack = [];
+    let ignoringPopstate = false;
+    let lastExitPromptTime = 0;
 
     const splashScreen = document.getElementById("splashScreen");
     const mainVideo = document.getElementById("mainVideo");
@@ -1036,6 +1089,10 @@
     const verifyName = document.getElementById("verifyName");
     const verifySub = document.getElementById("verifySub");
 
+    const liveScanCorner = document.getElementById("liveScanCorner");
+    const liveScanImg = document.getElementById("liveScanImg");
+    const liveScanName = document.getElementById("liveScanName");
+
     const btnModeIn = document.getElementById("btnModeIn");
     const btnModeOut = document.getElementById("btnModeOut");
     const menuBtn = document.getElementById("menuBtn");
@@ -1044,6 +1101,71 @@
     setTimeout(() => {
       splashScreen.classList.add("hide");
     }, 1500);
+
+    function initHistoryGuard() {
+      try {
+        history.replaceState({ auraRoot: true }, "", location.href);
+        history.pushState({ auraGuard: true }, "", location.href);
+      } catch (_) {}
+    }
+
+    function pushNavLayer(layerType, targetId = "") {
+      if (navStack.length > 0) {
+        const top = navStack[navStack.length - 1];
+        if (top.type === layerType && top.id === targetId) return;
+      }
+      navStack.push({ type: layerType, id: targetId });
+      try {
+        history.pushState({ auraLayer: layerType, id: targetId, depth: navStack.length }, "", location.href);
+      } catch (_) {}
+    }
+
+    function removeNavLayer(layerType, targetId = "") {
+      for (let i = navStack.length - 1; i >= 0; i--) {
+        if (navStack[i].type === layerType && (!targetId || navStack[i].id === targetId)) {
+          navStack.splice(i, 1);
+          break;
+        }
+      }
+    }
+
+    function applyCloseLayer(layer) {
+      if (!layer) return;
+      if (layer.type === "dropdown") {
+        dropdownMenu.classList.remove("open");
+      } else if (layer.type === "modal" && layer.id) {
+        closeModal(layer.id, true);
+      }
+    }
+
+    window.addEventListener("popstate", () => {
+      if (ignoringPopstate) {
+        ignoringPopstate = false;
+        return;
+      }
+
+      if (navStack.length > 0) {
+        const topLayer = navStack.pop();
+        applyCloseLayer(topLayer);
+        try {
+          history.pushState({ auraKeep: true }, "", location.href);
+        } catch (_) {}
+        return;
+      }
+
+      const now = Date.now();
+      if (now - lastExitPromptTime < 2200) {
+        try {
+          history.go(-2);
+        } catch (_) {}
+      } else {
+        lastExitPromptTime = now;
+        setHud("Swipe back again to exit AURA", "");
+        try {
+          history.pushState({ auraGuard: true }, "", location.href);
+        } catch (_) {}
+      }
+    });
 
     function updateClock() {
       const now = new Date();
@@ -1079,6 +1201,13 @@
       localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
     }
 
+    function getCurrentDutyState(userName, dateKey) {
+      const logs = getLogs();
+      const userTodayLogs = logs.filter((item) => item.name === userName && item.date === dateKey);
+      if (!userTodayLogs.length) return "NONE";
+      return userTodayLogs[0].type;
+    }
+
     function applyMirrorClass(videoEl) {
       if (facingMode === "user") videoEl.classList.add("mirrored");
       else videoEl.classList.remove("mirrored");
@@ -1090,7 +1219,6 @@
 
     function setMode(newMode) {
       mode = newMode;
-      lastVerifiedUser = "";
       resetScanCycle();
       if (mode === "IN") {
         btnModeIn.className = "mode-btn active-in";
@@ -1111,22 +1239,48 @@
     btnModeIn.addEventListener("click", () => setMode("IN"));
     btnModeOut.addEventListener("click", () => setMode("OUT"));
 
+    function openDropdown() {
+      dropdownMenu.classList.add("open");
+      pushNavLayer("dropdown", "");
+    }
+
+    function closeDropdown() {
+      if (dropdownMenu.classList.contains("open")) {
+        dropdownMenu.classList.remove("open");
+        removeNavLayer("dropdown", "");
+      }
+    }
+
     menuBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      dropdownMenu.classList.toggle("open");
+      if (dropdownMenu.classList.contains("open")) {
+        closeDropdown();
+      } else {
+        openDropdown();
+      }
     });
 
-    document.addEventListener("click", () => {
-      dropdownMenu.classList.remove("open");
+    document.addEventListener("click", (e) => {
+      if (!dropdownMenu.contains(e.target) && !menuBtn.contains(e.target)) {
+        closeDropdown();
+      }
     });
 
     function openModal(id) {
-      dropdownMenu.classList.remove("open");
-      document.getElementById(id).classList.add("open");
+      closeDropdown();
+      const el = document.getElementById(id);
+      if (el && !el.classList.contains("open")) {
+        el.classList.add("open");
+        pushNavLayer("modal", id);
+      }
     }
 
-    async function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
+    async function closeModal(id, fromPopstate = false) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+      if (!fromPopstate) {
+        removeNavLayer("modal", id);
+      }
       if (id === "saveFaceModal") {
         await stopAllCameras();
         if (modelsLoaded && document.visibilityState === "visible") {
@@ -1136,12 +1290,12 @@
     }
 
     document.querySelectorAll("[data-close]").forEach((btn) => {
-      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      btn.addEventListener("click", () => closeModal(btn.dataset.close, false));
     });
 
     document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
       backdrop.addEventListener("click", (e) => {
-        if (e.target === backdrop) closeModal(backdrop.id);
+        if (e.target === backdrop) closeModal(backdrop.id, false);
       });
     });
 
@@ -1191,6 +1345,15 @@
       const m = String(dateObj.getMonth() + 1).padStart(2, "0");
       const d = String(dateObj.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
+    }
+
+    function formatReadableDate(dateStr) {
+      if (!dateStr) return "";
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return dateStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     }
 
     async function waitForFaceApi(timeoutMs = 12000) {
@@ -1305,7 +1468,7 @@
         regStream = stream;
         regVideo.srcObject = stream;
         await regVideo.play().catch(() => {});
-        setRegNote("Position single front face clearly in camera", "");
+        setRegNote("Position single real front face clearly in camera", "");
       } catch (e) {
         setRegNote("Camera permission denied — Allow in App/Browser settings", "err");
       } finally {
@@ -1355,24 +1518,65 @@
       }, 4500);
     }
 
+    function updateLiveScanCorner(photoDataUrl, labelText) {
+      if (!photoDataUrl) {
+        liveScanCorner.classList.remove("active");
+        return;
+      }
+      liveScanImg.src = photoDataUrl;
+      liveScanName.textContent = labelText || "Scanning...";
+      liveScanCorner.classList.add("active");
+    }
+
     function resetScanCycle() {
       scanStartTime = null;
       scanSamples = [];
       faceReticle.classList.remove("scanning", "verified", "unknown");
       scanProgressWrap.classList.remove("visible");
       scanProgressFill.style.width = "0%";
+      updateLiveScanCorner("", "");
+    }
+
+    function isLikelyRealFace(det, videoWidth, videoHeight) {
+      const box = det.detection.box;
+      const wRatio = box.width / Math.max(1, videoWidth);
+      const hRatio = box.height / Math.max(1, videoHeight);
+      if (wRatio < 0.16 || hRatio < 0.2) return false;
+
+      const aspect = box.height / Math.max(1, box.width);
+      if (aspect < 0.92 || aspect > 1.75) return false;
+
+      if (det.landmarks) {
+        const nose = det.landmarks.getNose();
+        const leftEye = det.landmarks.getLeftEye();
+        const rightEye = det.landmarks.getRightEye();
+        const jaw = det.landmarks.getJawOutline();
+
+        if (nose && nose.length >= 4 && leftEye && leftEye.length && rightEye && rightEye.length && jaw && jaw.length >= 13) {
+          const eyeCenterX = (leftEye[0].x + rightEye[rightEye.length - 1].x) / 2;
+          const noseTip = nose[nose.length - 1];
+          const noseOffsetRatio = Math.abs(noseTip.x - eyeCenterX) / Math.max(1, box.width);
+          if (noseOffsetRatio > 0.22) return false;
+
+          const jawSpan = Math.abs(jaw[jaw.length - 1].x - jaw[0].x) / Math.max(1, box.width);
+          if (jawSpan < 0.62) return false;
+        }
+      }
+      return true;
     }
 
     function pickPrimaryFrontFace(detections, videoWidth, videoHeight) {
       if (!detections || !detections.length) return null;
-      if (detections.length === 1) return detections[0];
+      const realCandidates = detections.filter((d) => isLikelyRealFace(d, videoWidth, videoHeight));
+      if (!realCandidates.length) return null;
+      if (realCandidates.length === 1) return realCandidates[0];
 
       const cx = videoWidth / 2;
       const cy = videoHeight / 2;
       let best = null;
       let bestScore = Infinity;
 
-      for (const det of detections) {
+      for (const det of realCandidates) {
         const box = det.detection.box;
         const faceCenterX = box.x + box.width / 2;
         const faceCenterY = box.y + box.height / 2;
@@ -1385,6 +1589,25 @@
         }
       }
       return best;
+    }
+
+    function findBestMatchedUser(descriptor) {
+      if (!descriptor) return null;
+      const users = getUsers();
+      let bestUser = null;
+      let bestDist = Infinity;
+
+      for (const user of users) {
+        const stored = new Float32Array(user.descriptor);
+        const dist = faceapi.euclideanDistance(stored, descriptor);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestUser = user;
+        }
+      }
+
+      if (!bestUser || bestDist > 0.5) return null;
+      return { user: bestUser, distance: bestDist };
     }
 
     function captureSnapshot(videoEl) {
@@ -1411,7 +1634,7 @@
     }
 
     async function autoScanLoop() {
-      const detectorOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 256, scoreThreshold: 0.5 });
+      const detectorOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 256, scoreThreshold: 0.55 });
 
       while (loopRunning) {
         if (!modelsLoaded || document.visibilityState !== "visible" || isSaveModalOpen() || cameraLock) {
@@ -1458,6 +1681,11 @@
           }
 
           scanSamples.push(primary.descriptor);
+          const liveFramePhoto = captureSnapshot(mainVideo);
+          const matchedPreview = findBestMatchedUser(primary.descriptor);
+          const previewLabel = matchedPreview ? matchedPreview.user.name : "Scanning...";
+          updateLiveScanCorner(liveFramePhoto, previewLabel);
+
           const elapsed = performance.now() - scanStartTime;
           const pct = Math.min(100, Math.round((elapsed / SCAN_DURATION_MS) * 100));
           scanProgressFill.style.width = `${pct}%`;
@@ -1477,47 +1705,54 @@
       scanProgressFill.style.width = "100%";
 
       const scannedPhoto = captureSnapshot(mainVideo);
-      const users = getUsers();
+      const matched = findBestMatchedUser(liveDescriptor);
 
-      if (!users.length || !liveDescriptor) {
+      if (!matched) {
+        updateLiveScanCorner(scannedPhoto, "Unknown");
         await handleUnknownFace(scannedPhoto);
         return;
       }
 
-      let bestUser = null;
-      let bestDist = Infinity;
+      const bestUser = matched.user;
+      updateLiveScanCorner(scannedPhoto, bestUser.name);
 
-      for (const user of users) {
-        const stored = new Float32Array(user.descriptor);
-        const dist = faceapi.euclideanDistance(stored, liveDescriptor);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestUser = user;
-        }
-      }
+      const now = new Date();
+      const dateKey = toLocalDateInputValue(now);
+      const currentDuty = getCurrentDutyState(bestUser.name, dateKey);
 
-      if (!bestUser || bestDist > 0.52) {
-        await handleUnknownFace(scannedPhoto);
-        return;
-      }
-
-      const nowMs = Date.now();
-      if (
-        lastVerifiedUser === bestUser.name &&
-        lastVerifiedMode === mode &&
-        nowMs - lastVerifiedTime < SAME_USER_LOCK_MS
-      ) {
+      if (mode === "IN" && currentDuty === "IN") {
         faceReticle.classList.remove("scanning");
-        faceReticle.classList.add("verified");
-        setHud(`Already marked: ${bestUser.name}`, "ok");
-        await sleep(1000);
+        faceReticle.classList.add("unknown");
+        setHud(`${bestUser.name}: Already IN (OUT first)`, "err");
+        showVerifyBadge({
+          photo: scannedPhoto,
+          name: bestUser.name,
+          subtitle: "Already IN — OUT required before next IN",
+          statusType: "OUT"
+        });
+        await sleep(1500);
         resetScanCycle();
         isCooldown = false;
         return;
       }
 
-      const now = new Date();
-      const dateKey = toLocalDateInputValue(now);
+      if (mode === "OUT" && currentDuty !== "IN") {
+        faceReticle.classList.remove("scanning");
+        faceReticle.classList.add("unknown");
+        setHud(`${bestUser.name}: Not IN yet`, "err");
+        showVerifyBadge({
+          photo: scannedPhoto,
+          name: bestUser.name,
+          subtitle: "Cannot mark OUT without IN",
+          statusType: "OUT"
+        });
+        await sleep(1500);
+        resetScanCycle();
+        isCooldown = false;
+        return;
+      }
+
+      const nowMs = now.getTime();
       const timeLabel = now.toLocaleTimeString("en-US", {
         hour: "2-digit",
         minute: "2-digit",
@@ -1535,10 +1770,6 @@
         photo: scannedPhoto
       });
       saveLogs(logs);
-
-      lastVerifiedUser = bestUser.name;
-      lastVerifiedMode = mode;
-      lastVerifiedTime = nowMs;
 
       faceReticle.classList.remove("scanning");
       faceReticle.classList.add("verified");
@@ -1598,7 +1829,7 @@
       btn.disabled = true;
       setRegNote("Scanning face (1s)...", "");
 
-      const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 256, scoreThreshold: 0.5 });
+      const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 256, scoreThreshold: 0.55 });
       const samples = [];
       const start = performance.now();
       let latestPrimary = null;
@@ -1627,7 +1858,7 @@
       btn.disabled = false;
 
       if (!latestPrimary || !samples.length) {
-        setRegNote("No clear face detected within 1s", "err");
+        setRegNote("No clear real front face detected within 1s", "err");
         return;
       }
 
@@ -1674,7 +1905,7 @@
                   <div class="row-meta">Initial: ${escapeHtml(initial)}</div>
                 </div>
               </div>
-              <button class="del-link" onclick="removeSavedUser('${u.id}')">Delete</button>
+              <button class="del-link" type="button" onclick="removeSavedUser('${u.id}')">Delete</button>
             </div>`;
         })
         .join("");
@@ -1703,7 +1934,7 @@
 
       const records = getLogsForDate(dateStr);
       if (!records.length) {
-        box.innerHTML = `<div class="empty-state">No attendance records found for ${dateStr}</div>`;
+        box.innerHTML = `<div class="empty-state">No attendance records found for ${formatReadableDate(dateStr)}</div>`;
         return;
       }
 
@@ -1715,7 +1946,7 @@
               <img src="${r.photo}" class="avatar" alt="" />
               <div>
                 <div class="row-name">${escapeHtml(r.name)}</div>
-                <div class="row-meta">${r.date} • ${r.time}</div>
+                <div class="row-meta">${formatReadableDate(r.date)} • ${r.time}</div>
               </div>
             </div>
             <span class="pill ${r.type === "IN" ? "pill-in" : "pill-out"}">${r.type}</span>
@@ -1726,51 +1957,122 @@
 
     function buildPdfDocument(dateStr, records) {
       if (!window.jspdf || !window.jspdf.jsPDF) {
-        alert("PDF engine loading. Check internet connection.");
+        alert("PDF library not loaded yet. Please check internet connection.");
         return null;
       }
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      const readableDate = formatReadableDate(dateStr);
 
       doc.setFontSize(16);
       doc.text("Attendance Report", 14, 18);
 
       doc.setFontSize(10);
-      doc.setTextColor(110);
-      doc.text(`Date: ${dateStr}   |   Total Entries: ${records.length}`, 14, 25);
+      doc.setTextColor(100);
+      doc.text(`Date: ${readableDate} (${dateStr})   |   Total Entries: ${records.length}`, 14, 25);
 
       const tableRows = records.map((item, index) => [
-        index + 1,
-        item.name,
-        item.type,
-        item.date,
-        item.time
+        String(index + 1),
+        "",
+        String(item.name || ""),
+        String(item.type || ""),
+        String(item.time || "")
       ]);
 
-      doc.autoTable({
-        startY: 32,
-        head: [["#", "Name", "Status", "Date", "Time"]],
-        body: tableRows,
-        theme: "grid",
-        headStyles: { fillColor: [17, 23, 39] }
-      });
+      if (typeof doc.autoTable === "function") {
+        doc.autoTable({
+          startY: 32,
+          head: [["#", "Photo", "Name", "Status", "Time"]],
+          body: tableRows,
+          theme: "grid",
+          headStyles: { fillColor: [17, 23, 39] },
+          styles: { minCellHeight: 16, valign: "middle" },
+          columnStyles: {
+            0: { cellWidth: 12 },
+            1: { cellWidth: 20 },
+            2: { cellWidth: 74 },
+            3: { cellWidth: 26 },
+            4: { cellWidth: 50 }
+          },
+          didDrawCell: (data) => {
+            if (data.section === "body" && data.column.index === 1) {
+              const rec = records[data.row.index];
+              if (rec && rec.photo && rec.photo.startsWith("data:image/")) {
+                try {
+                  const fmt = rec.photo.includes("image/png") ? "PNG" : "JPEG";
+                  const size = 12;
+                  const x = data.cell.x + (data.cell.width - size) / 2;
+                  const y = data.cell.y + (data.cell.height - size) / 2;
+                  doc.addImage(rec.photo, fmt, x, y, size, size);
+                } catch (_) {}
+              }
+            }
+          }
+        });
+      } else {
+        let y = 38;
+        records.forEach((item, idx) => {
+          if (item.photo && item.photo.startsWith("data:image/")) {
+            try {
+              const fmt = item.photo.includes("image/png") ? "PNG" : "JPEG";
+              doc.addImage(item.photo, fmt, 14, y - 4, 12, 12);
+            } catch (_) {}
+          }
+          doc.text(`${idx + 1}. ${item.name} — ${item.type} (${item.time})`, 30, y + 3);
+          y += 16;
+        });
+      }
 
       return doc;
     }
 
+    function triggerPdfDownload(doc, fileName) {
+      try {
+        doc.save(fileName);
+        return true;
+      } catch (_) {
+        try {
+          const blob = doc.output("blob");
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+    }
+
     document.getElementById("downloadDatePdfBtn").addEventListener("click", () => {
       const dateStr = searchDateInput.value;
+      if (!dateStr) {
+        alert("Please select a date first.");
+        return;
+      }
       const records = getLogsForDate(dateStr);
       if (!records.length) {
         alert("No attendance records for selected date.");
         return;
       }
       const doc = buildPdfDocument(dateStr, records);
-      if (doc) doc.save(`Attendance_${dateStr}.pdf`);
+      if (!doc) return;
+      const ok = triggerPdfDownload(doc, `Attendance_${dateStr}.pdf`);
+      if (!ok) {
+        alert("Could not download PDF on this device.");
+      }
     });
 
     document.getElementById("shareDatePdfBtn").addEventListener("click", async () => {
       const dateStr = searchDateInput.value;
+      if (!dateStr) {
+        alert("Please select a date first.");
+        return;
+      }
       const records = getLogsForDate(dateStr);
       if (!records.length) {
         alert("No attendance records to share for selected date.");
@@ -1781,30 +2083,25 @@
       if (!doc) return;
       const fileName = `Attendance_${dateStr}.pdf`;
       const blob = doc.output("blob");
-      const file = new File([blob], fileName, { type: "application/pdf" });
+      const pdfFile = new File([blob], fileName, { type: "application/pdf" });
 
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: `Attendance ${dateStr}`,
-            text: `Attendance report for ${dateStr}`
-          });
-          return;
-        } catch (err) {
-          if (err.name === "AbortError") return;
+      if (typeof navigator.share === "function") {
+        if (!navigator.canShare || navigator.canShare({ files: [pdfFile] })) {
+          try {
+            await navigator.share({
+              files: [pdfFile],
+              title: `Attendance ${formatReadableDate(dateStr)}`,
+              text: `Attendance PDF report for ${formatReadableDate(dateStr)}`
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
         }
       }
 
-      doc.save(fileName);
-      const textSummary = records
-        .map((r, i) => `${i + 1}. ${r.name} - ${r.type} (${r.time})`)
-        .join("\n");
-      window.open(
-        `https://wa.me/?text=${encodeURIComponent(`Attendance (${dateStr}):\n${textSummary}`)}`,
-        "_blank",
-        "noopener,noreferrer"
-      );
+      triggerPdfDownload(doc, fileName);
+      alert("PDF file saved. Open your share menu or messaging app to attach " + fileName + ".");
     });
 
     function escapeHtml(str) {
@@ -1816,6 +2113,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      initHistoryGuard();
       loadModels();
     });
   </script>
