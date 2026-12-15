@@ -29,6 +29,21 @@ jobs:
           npm install
           npx cap add android
 
+      - name: Prepare app icon for Capacitor assets
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+          const src = "web/1000268356.png";
+          if (fs.existsSync(src)) {
+            fs.mkdirSync("assets", { recursive: true });
+            fs.copyFileSync(src, path.join("assets", "icon.png"));
+          }
+          '
+          if [ -f "assets/icon.png" ]; then
+            npx capacitor-assets generate --android || true
+          fi
+
       - name: Add camera permissions to AndroidManifest.xml
         run: |
           node -e '
