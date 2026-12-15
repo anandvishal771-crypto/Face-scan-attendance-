@@ -1,4 +1,4 @@
-name: Build AURA Android APK
+name: Build Android APK
 
 on:
   workflow_dispatch:
@@ -25,90 +25,20 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Setup Gradle cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
-
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
-
-      - name: Prepare web and www directories
+      - name: Prepare www folder
         run: |
-          mkdir -p web www assets
+          mkdir -p www
+          cp index.html www/index.html
 
-          if [ -f "web/index.html" ]; then
-            cp web/index.html www/index.html
-          elif [ -f "index.html" ]; then
-            cp index.html web/index.html
-            cp index.html www/index.html
-          else
-            echo "ERROR: Neither web/index.html nor index.html found!"
-            ls -la
-            exit 1
-          fi
-
-          for f in "Icon.png" "icon.png" "web/Icon.png" "web/icon.png"; do
-            if [ -f "$f" ]; then
-              cp "$f" web/Icon.png
-              cp "$f" web/icon.png
-              cp "$f" www/Icon.png
-              cp "$f" www/icon.png
-              cp "$f" assets/icon.png
-              break
-            fi
-          done
-
-      - name: Ensure Android platform exists
+      - name: Install dependencies & sync Capacitor Android
         run: |
-          if [ ! -d "android" ]; then
-            npx cap add android
-          fi
+          npm install
+          npx cap add android || true
+          npx cap sync android
 
-      - name: Generate Android app icons from assets/icon.png
-        run: |
-          if [ -f "assets/icon.png" ]; then
-            npx capacitor-assets generate --android || true
-          fi
-
-      - name: Ensure camera permission in AndroidManifest.xml
-        run: |
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if [ -f "$MANIFEST" ]; then
-            if ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
-              sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>\n    <uses-feature android:name="android.hardware.camera" android:required="false" \/>\n\n    <application/' "$MANIFEST"
-            fi
-          fi
-
-      - name: Sync web assets to Android
-        run: npx cap sync android
-
-      - name: Build Debug APK with retry for 429 rate limit
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew --stop || true
-
-          success=0
-          for attempt in 1 2 3 4; do
-            echo "Gradle build attempt $attempt..."
-            if ./gradlew assembleDebug --no-daemon; then
-              success=1
-              break
-            fi
-            echo "Attempt $attempt failed (possibly 429 rate limit). Waiting before retry..."
-            sleep $((attempt * 15))
-          done
-
-          if [ "$success" -ne 1 ]; then
-            echo "Trying offline build from cached dependencies..."
-            ./gradlew assembleDebug --offline --no-daemon
-          fi
+      - name: Build Debug APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
