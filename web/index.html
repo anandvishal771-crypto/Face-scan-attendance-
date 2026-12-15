@@ -49,7 +49,7 @@
         var(--bg-0);
     }
 
-    /* Splash Screen */
+    /* Splash Screen (1.5s) */
     .splash-screen {
       position: fixed;
       inset: 0;
@@ -60,7 +60,7 @@
       align-items: center;
       justify-content: center;
       gap: 14px;
-      transition: opacity 0.4s ease, visibility 0.4s ease;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
     }
 
     .splash-screen.hide {
@@ -70,12 +70,13 @@
     }
 
     .splash-logo {
-      width: 128px;
-      height: 128px;
-      border-radius: 28px;
+      width: 148px;
+      height: 148px;
+      border-radius: 32px;
       object-fit: cover;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 20px 50px rgba(99, 102, 241, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 20px 50px rgba(99, 102, 241, 0.28);
+      background: #111727;
     }
 
     .splash-credit {
@@ -122,6 +123,7 @@
       border-radius: 9px;
       object-fit: cover;
       border: 1px solid var(--border-strong);
+      background: #111727;
     }
 
     .brand-title {
@@ -288,31 +290,11 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: none;
-    }
-
-    video.active-cam {
       display: block;
     }
 
     video.mirrored {
       transform: scaleX(-1);
-    }
-
-    /* App Icon Standby Overlay when camera is off / no face in front */
-    .cam-standby-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 1;
-      transition: opacity 0.25s ease;
-      pointer-events: none;
-    }
-
-    .cam-standby-img.hidden-standby {
-      opacity: 0;
     }
 
     .vignette {
@@ -337,7 +319,7 @@
       backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       pointer-events: none;
-      z-index: 5;
+      z-index: 6;
     }
 
     .hud-text {
@@ -378,7 +360,7 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      z-index: 4;
+      z-index: 5;
     }
 
     .reticle {
@@ -387,7 +369,7 @@
       border-radius: 112px;
       border: 1.5px solid rgba(255, 255, 255, 0.28);
       position: relative;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .reticle.scanning {
@@ -419,7 +401,7 @@
 
     .reticle.scanning .scan-laser {
       opacity: 1;
-      animation: laserSweep 1.35s ease-in-out infinite alternate;
+      animation: laserSweep 0.65s ease-in-out infinite alternate;
     }
 
     @keyframes laserSweep {
@@ -435,7 +417,7 @@
       margin-top: 14px;
       overflow: hidden;
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.15s ease;
     }
 
     .progress-track.visible {
@@ -446,7 +428,7 @@
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #6366f1, #34d399);
-      transition: width 0.08s linear;
+      transition: width 0.06s linear;
     }
 
     /* Bottom-Left Employee Verification Mini Card */
@@ -467,8 +449,8 @@
       opacity: 0;
       transform: translateY(14px) scale(0.96);
       pointer-events: none;
-      transition: all 0.26s cubic-bezier(0.16, 1, 0.3, 1);
-      z-index: 6;
+      transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 7;
     }
 
     .verify-badge-card.show {
@@ -531,7 +513,7 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      z-index: 7;
+      z-index: 8;
       transition: transform 0.16s ease, background 0.2s ease;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
     }
@@ -776,9 +758,9 @@
   </style>
 </head>
 <body>
-  <!-- Startup Splash Screen -->
+  <!-- Startup Splash Screen (1.5s) -->
   <div class="splash-screen" id="splashScreen">
-    <img src="watermarked_img_15593280145823375596.png" alt="AURA Logo" class="splash-logo" />
+    <img src="Icon.png" alt="AURA App Icon" class="splash-logo" data-app-icon />
     <div class="splash-credit">by Vishal Anand</div>
   </div>
 
@@ -786,7 +768,7 @@
     <!-- Top Header with 3-Dot Menu -->
     <header class="header">
       <div class="brand">
-        <img src="watermarked_img_15593280145823375596.png" alt="App Icon" class="brand-icon" />
+        <img src="Icon.png" alt="AURA App Icon" class="brand-icon" data-app-icon />
         <div>
           <div class="brand-title">AURA Vision</div>
           <div class="brand-sub" id="clockText">Initializing...</div>
@@ -836,4 +818,907 @@
 
     <!-- Top 2 Mode Buttons: IN TIME & OUT TIME -->
     <div class="mode-bar">
-      <but
+      <button class="mode-btn active-in" id="btnModeIn" type="button">
+        <span class="indicator"></span>
+        <span>IN TIME</span>
+      </button>
+      <button class="mode-btn" id="btnModeOut" type="button">
+        <span class="indicator"></span>
+        <span>OUT TIME</span>
+      </button>
+    </div>
+
+    <!-- Full-Height Vertical Camera Window -->
+    <main class="camera-card" id="mainCameraCard">
+      <video id="mainVideo" class="mirrored" autoplay playsinline muted></video>
+      <div class="vignette"></div>
+
+      <div class="cam-top-status">
+        <div class="hud-text" id="hudStatus">Loading face models...</div>
+        <span class="hud-tag ok" id="hudModeTag">IN TIME</span>
+      </div>
+
+      <div class="reticle-wrap">
+        <div class="reticle" id="faceReticle">
+          <div class="scan-laser"></div>
+        </div>
+        <div class="progress-track" id="scanProgressWrap">
+          <div class="progress-fill" id="scanProgressFill"></div>
+        </div>
+      </div>
+
+      <div class="verify-badge-card" id="verifyBadgeCard">
+        <img src="" alt="Scanned Face" class="verify-thumb" id="verifyThumb" />
+        <div class="verify-info">
+          <div class="verify-name" id="verifyName">—</div>
+          <div class="verify-sub in" id="verifySub">—</div>
+        </div>
+      </div>
+
+      <!-- Bottom-Right Camera Flip Button -->
+      <button type="button" class="flip-cam-btn" id="mainFlipCamBtn" aria-label="Flip Camera">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+          <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
+          <polyline points="17 14 14 17 17 20" />
+          <polyline points="7 4 10 7 7 10" />
+        </svg>
+      </button>
+    </main>
+  </div>
+
+  <!-- Modal 1: Save Face Data -->
+  <div class="modal-backdrop" id="saveFaceModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">Save Face Data</div>
+        <button class="close-btn" data-close="saveFaceModal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="reg-cam">
+        <video id="regVideo" class="mirrored" autoplay playsinline muted></video>
+        <button type="button" class="flip-cam-btn" id="regFlipCamBtn" aria-label="Flip Camera">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+            <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
+            <polyline points="17 14 14 17 17 20" />
+            <polyline points="7 4 10 7 7 10" />
+          </svg>
+        </button>
+      </div>
+
+      <input type="text" class="input" id="regNameInput" placeholder="Enter full name" />
+      <div class="msg-note" id="regNote">Position single front face clearly in camera</div>
+      <button class="btn btn-primary" id="saveFaceSubmitBtn" disabled>Capture & Save Face (1s)</button>
+    </div>
+  </div>
+
+  <!-- Modal 2: Saved Employees (Alphabetical by Initial) -->
+  <div class="modal-backdrop" id="employeesModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">Saved Employees (<span id="empCount">0</span>)</div>
+        <button class="close-btn" data-close="employeesModal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="list-box" id="employeesAlphabetList"></div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Search Attendance & Download / Share -->
+  <div class="modal-backdrop" id="searchDateModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">Search Attendance</div>
+        <button class="close-btn" data-close="searchDateModal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <input type="date" class="input" id="searchDateInput" />
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="downloadDatePdfBtn">Download PDF</button>
+        <button class="btn btn-wa" id="shareDatePdfBtn">Share PDF</button>
+      </div>
+
+      <div class="list-box" id="dateResultsList"></div>
+    </div>
+  </div>
+
+  <script>
+    const ICON_SRC = "Icon.png";
+    const FALLBACK_SVG =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+          <defs>
+            <linearGradient id="auraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6366f1"/>
+              <stop offset="100%" stop-color="#10b981"/>
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="96" fill="#070b14"/>
+          <rect x="64" y="56" width="384" height="384" rx="76" fill="#101726" stroke="url(#auraGrad)" stroke-width="6"/>
+          <circle cx="256" cy="248" r="118" fill="none" stroke="url(#auraGrad)" stroke-width="5"/>
+          <rect x="184" y="176" width="144" height="144" rx="26" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-dasharray="18 108"/>
+          <ellipse cx="256" cy="244" rx="46" ry="60" fill="none" stroke="#a5b4fc" stroke-width="3"/>
+          <circle cx="236" cy="232" r="5" fill="#6ee7b7"/>
+          <circle cx="276" cy="232" r="5" fill="#6ee7b7"/>
+          <path d="M238 272 Q256 284 274 272" fill="none" stroke="#6ee7b7" stroke-width="3.5" stroke-linecap="round"/>
+          <text x="256" y="482" text-anchor="middle" fill="#e2e8f0" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="8">AURA</text>
+        </svg>`
+      );
+
+    document.querySelectorAll("img[data-app-icon]").forEach((img) => {
+      img.src = ICON_SRC;
+      img.addEventListener("error", () => {
+        if (img.src !== FALLBACK_SVG) img.src = FALLBACK_SVG;
+      });
+    });
+
+    const USERS_KEY = "aura_face_users_v3";
+    const LOGS_KEY = "aura_face_logs_v3";
+    const MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights";
+    const SCAN_DURATION_MS = 1000;
+    const REGISTER_SCAN_MS = 1000;
+
+    let mode = "IN";
+    let facingMode = "user";
+    let modelsLoaded = false;
+
+    let mainStream = null;
+    let regStream = null;
+    let mainStarting = false;
+    let regStarting = false;
+
+    let scanStartTime = null;
+    let scanSamples = [];
+    let isCooldown = false;
+    let loopRunning = false;
+    let badgeHideTimer = null;
+
+    const splashScreen = document.getElementById("splashScreen");
+    const mainVideo = document.getElementById("mainVideo");
+    const regVideo = document.getElementById("regVideo");
+
+    const faceReticle = document.getElementById("faceReticle");
+    const scanProgressWrap = document.getElementById("scanProgressWrap");
+    const scanProgressFill = document.getElementById("scanProgressFill");
+    const hudStatus = document.getElementById("hudStatus");
+    const hudModeTag = document.getElementById("hudModeTag");
+
+    const verifyBadgeCard = document.getElementById("verifyBadgeCard");
+    const verifyThumb = document.getElementById("verifyThumb");
+    const verifyName = document.getElementById("verifyName");
+    const verifySub = document.getElementById("verifySub");
+
+    const btnModeIn = document.getElementById("btnModeIn");
+    const btnModeOut = document.getElementById("btnModeOut");
+    const menuBtn = document.getElementById("menuBtn");
+    const dropdownMenu = document.getElementById("dropdownMenu");
+
+    setTimeout(() => {
+      splashScreen.classList.add("hide");
+    }, 1500);
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clockText").textContent = now.toLocaleString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+    }
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+    function getLogs() {
+      return JSON.parse(localStorage.getItem(LOGS_KEY) || "[]");
+    }
+    function saveLogs(logs) {
+      localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
+    }
+
+    function applyMirrorClass(videoEl) {
+      if (facingMode === "user") videoEl.classList.add("mirrored");
+      else videoEl.classList.remove("mirrored");
+    }
+
+    function isSaveModalOpen() {
+      return document.getElementById("saveFaceModal").classList.contains("open");
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      resetScanCycle();
+      if (mode === "IN") {
+        btnModeIn.className = "mode-btn active-in";
+        btnModeOut.className = "mode-btn";
+        hudModeTag.textContent = "IN TIME";
+        hudModeTag.className = "hud-tag ok";
+      } else {
+        btnModeIn.className = "mode-btn";
+        btnModeOut.className = "mode-btn active-out";
+        hudModeTag.textContent = "OUT TIME";
+        hudModeTag.className = "hud-tag err";
+      }
+      if (modelsLoaded && !mainStream && !isSaveModalOpen()) {
+        startMainCamera();
+      }
+    }
+
+    btnModeIn.addEventListener("click", () => setMode("IN"));
+    btnModeOut.addEventListener("click", () => setMode("OUT"));
+
+    menuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      dropdownMenu.classList.toggle("open");
+    });
+
+    document.addEventListener("click", () => {
+      dropdownMenu.classList.remove("open");
+    });
+
+    function openModal(id) {
+      dropdownMenu.classList.remove("open");
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+      if (id === "saveFaceModal") {
+        stopRegCamera();
+        if (modelsLoaded && document.visibilityState === "visible") {
+          startMainCamera();
+        }
+      }
+    }
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    document.getElementById("openSaveFaceBtn").addEventListener("click", async () => {
+      stopMainCamera();
+      openModal("saveFaceModal");
+      await startRegCamera();
+    });
+
+    document.getElementById("openEmployeesBtn").addEventListener("click", () => {
+      renderAlphabeticalEmployees();
+      openModal("employeesModal");
+    });
+
+    document.getElementById("openSearchDateBtn").addEventListener("click", () => {
+      const dateInput = document.getElementById("searchDateInput");
+      if (!dateInput.value) {
+        dateInput.value = toLocalDateInputValue(new Date());
+      }
+      openModal("searchDateModal");
+      renderDateAttendance(dateInput.value);
+    });
+
+    async function flipCamera() {
+      facingMode = facingMode === "user" ? "environment" : "user";
+      resetScanCycle();
+      if (isSaveModalOpen()) {
+        await startRegCamera();
+      } else {
+        await startMainCamera();
+      }
+    }
+
+    document.getElementById("mainFlipCamBtn").addEventListener("click", flipCamera);
+    document.getElementById("regFlipCamBtn").addEventListener("click", flipCamera);
+
+    function toLocalDateInputValue(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    async function loadModels() {
+      try {
+        await Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+        ]);
+        modelsLoaded = true;
+        document.getElementById("saveFaceSubmitBtn").disabled = false;
+        setHud("Starting camera...", "");
+        startMainCamera();
+      } catch (err) {
+        setHud("Failed to load face models", "err");
+      }
+    }
+
+    function setHud(text, tagType = "") {
+      hudStatus.textContent = text;
+      if (tagType === "ok") {
+        hudModeTag.className = "hud-tag ok";
+      } else if (tagType === "err") {
+        hudModeTag.className = "hud-tag err";
+      } else {
+        hudModeTag.className = mode === "IN" ? "hud-tag ok" : "hud-tag err";
+      }
+    }
+
+    async function startMainCamera() {
+      if (mainStarting || document.visibilityState !== "visible" || isSaveModalOpen()) return;
+      mainStarting = true;
+      stopMainCamera();
+
+      try {
+        applyMirrorClass(mainVideo);
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facingMode }, width: { ideal: 640 }, height: { ideal: 640 } },
+          audio: false
+        });
+        mainStream = stream;
+        mainVideo.srcObject = stream;
+        await mainVideo.play().catch(() => {});
+        setHud(`Ready for ${mode} TIME`, "");
+
+        if (!loopRunning) {
+          loopRunning = true;
+          autoScanLoop();
+        }
+      } catch (e) {
+        setHud("Camera access denied", "err");
+      } finally {
+        mainStarting = false;
+      }
+    }
+
+    function stopMainCamera() {
+      if (mainStream) {
+        mainStream.getTracks().forEach((t) => {
+          try { t.stop(); } catch (_) {}
+        });
+        mainStream = null;
+      }
+      mainVideo.srcObject = null;
+      resetScanCycle();
+    }
+
+    async function startRegCamera() {
+      if (regStarting || document.visibilityState !== "visible") return;
+      regStarting = true;
+      stopRegCamera();
+
+      try {
+        applyMirrorClass(regVideo);
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facingMode }, width: { ideal: 640 }, height: { ideal: 640 } },
+          audio: false
+        });
+        regStream = stream;
+        regVideo.srcObject = stream;
+        await regVideo.play().catch(() => {});
+        setRegNote("Position single front face clearly in camera", "");
+      } catch (e) {
+        setRegNote("Camera permission required", "err");
+      } finally {
+        regStarting = false;
+      }
+    }
+
+    function stopRegCamera() {
+      if (regStream) {
+        regStream.getTracks().forEach((t) => {
+          try { t.stop(); } catch (_) {}
+        });
+        regStream = null;
+      }
+      regVideo.srcObject = null;
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopMainCamera();
+        stopRegCamera();
+      } else {
+        setTimeout(() => {
+          if (document.visibilityState === "visible" && modelsLoaded) {
+            if (isSaveModalOpen()) startRegCamera();
+            else startMainCamera();
+          }
+        }, 150);
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      stopMainCamera();
+      stopRegCamera();
+    });
+
+    function showVerifyBadge({ photo, name, subtitle, statusType }) {
+      if (badgeHideTimer) clearTimeout(badgeHideTimer);
+
+      verifyThumb.src = photo;
+      verifyName.textContent = name;
+      verifySub.textContent = subtitle;
+
+      verifyBadgeCard.classList.remove("is-in", "is-out", "is-unknown");
+      verifySub.classList.remove("in", "out");
+
+      if (statusType === "IN") {
+        verifyBadgeCard.classList.add("is-in");
+        verifySub.classList.add("in");
+      } else {
+        verifyBadgeCard.classList.add("is-out");
+        verifySub.classList.add("out");
+      }
+
+      verifyBadgeCard.classList.add("show");
+
+      badgeHideTimer = setTimeout(() => {
+        verifyBadgeCard.classList.remove("show");
+      }, 4500);
+    }
+
+    function resetScanCycle() {
+      scanStartTime = null;
+      scanSamples = [];
+      faceReticle.classList.remove("scanning", "verified", "unknown");
+      scanProgressWrap.classList.remove("visible");
+      scanProgressFill.style.width = "0%";
+    }
+
+    function pickPrimaryFrontFace(detections, videoWidth, videoHeight) {
+      if (!detections || !detections.length) return null;
+      if (detections.length === 1) return detections[0];
+
+      const cx = videoWidth / 2;
+      const cy = videoHeight / 2;
+      let best = null;
+      let bestScore = Infinity;
+
+      for (const det of detections) {
+        const box = det.detection.box;
+        const faceCenterX = box.x + box.width / 2;
+        const faceCenterY = box.y + box.height / 2;
+        const distNorm = Math.hypot((faceCenterX - cx) / videoWidth, (faceCenterY - cy) / videoHeight);
+        const areaNorm = (box.width * box.height) / (videoWidth * videoHeight);
+        const score = distNorm * 1.4 - areaNorm * 0.9;
+        if (score < bestScore) {
+          bestScore = score;
+          best = det;
+        }
+      }
+      return best;
+    }
+
+    function captureSnapshot(videoEl) {
+      const c = document.createElement("canvas");
+      c.width = 140;
+      c.height = 140;
+      const ctx = c.getContext("2d");
+      if (facingMode === "user") {
+        ctx.translate(c.width, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(videoEl, 0, 0, c.width, c.height);
+      return c.toDataURL("image/jpeg", 0.8);
+    }
+
+    function averageDescriptors(descriptors) {
+      const len = descriptors[0].length;
+      const avg = new Float32Array(len);
+      for (const desc of descriptors) {
+        for (let i = 0; i < len; i++) avg[i] += desc[i];
+      }
+      for (let i = 0; i < len; i++) avg[i] /= descriptors.length;
+      return avg;
+    }
+
+    async function autoScanLoop() {
+      const detectorOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 256, scoreThreshold: 0.5 });
+
+      while (loopRunning) {
+        if (!modelsLoaded || document.visibilityState !== "visible" || isSaveModalOpen()) {
+          await sleep(140);
+          continue;
+        }
+
+        if (!mainStream) {
+          await startMainCamera();
+          await sleep(160);
+          continue;
+        }
+
+        if (mainVideo.readyState < 2 || isCooldown) {
+          await sleep(90);
+          continue;
+        }
+
+        try {
+          const allDetections = await faceapi
+            .detectAllFaces(mainVideo, detectorOpts)
+            .withFaceLandmarks()
+            .withFaceDescriptors();
+
+          const primary = pickPrimaryFrontFace(
+            allDetections,
+            mainVideo.videoWidth || 640,
+            mainVideo.videoHeight || 640
+          );
+
+          if (!primary) {
+            resetScanCycle();
+            setHud(`Ready for ${mode} TIME`, "");
+            await sleep(90);
+            continue;
+          }
+
+          if (!scanStartTime) {
+            scanStartTime = performance.now();
+            scanSamples = [];
+            faceReticle.classList.remove("verified", "unknown");
+            faceReticle.classList.add("scanning");
+            scanProgressWrap.classList.add("visible");
+          }
+
+          scanSamples.push(primary.descriptor);
+          const elapsed = performance.now() - scanStartTime;
+          const pct = Math.min(100, Math.round((elapsed / SCAN_DURATION_MS) * 100));
+          scanProgressFill.style.width = `${pct}%`;
+          setHud(`Scanning... ${Math.max(0.1, (SCAN_DURATION_MS - Math.min(elapsed, SCAN_DURATION_MS)) / 1000).toFixed(1)}s`, "");
+
+          if (elapsed >= SCAN_DURATION_MS) {
+            await finalizeScan(scanSamples.length ? averageDescriptors(scanSamples) : null);
+          }
+        } catch (_) {}
+
+        await sleep(80);
+      }
+    }
+
+    async function finalizeScan(liveDescriptor) {
+      isCooldown = true;
+      scanProgressFill.style.width = "100%";
+
+      const scannedPhoto = captureSnapshot(mainVideo);
+      const users = getUsers();
+
+      if (!users.length || !liveDescriptor) {
+        handleUnknownFace(scannedPhoto);
+        return;
+      }
+
+      let bestUser = null;
+      let bestDist = Infinity;
+
+      for (const user of users) {
+        const stored = new Float32Array(user.descriptor);
+        const dist = faceapi.euclideanDistance(stored, liveDescriptor);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestUser = user;
+        }
+      }
+
+      if (!bestUser || bestDist > 0.52) {
+        handleUnknownFace(scannedPhoto);
+        return;
+      }
+
+      const now = new Date();
+      const dateKey = toLocalDateInputValue(now);
+      const timeLabel = now.toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      });
+
+      const logs = getLogs();
+      logs.unshift({
+        id: Date.now().toString(),
+        name: bestUser.name,
+        type: mode,
+        date: dateKey,
+        time: timeLabel,
+        photo: scannedPhoto
+      });
+      saveLogs(logs);
+
+      faceReticle.classList.remove("scanning");
+      faceReticle.classList.add("verified");
+      setHud(`Verified: ${bestUser.name}`, "ok");
+
+      showVerifyBadge({
+        photo: scannedPhoto,
+        name: bestUser.name,
+        subtitle: `${mode} Verified • ${timeLabel}`,
+        statusType: mode
+      });
+
+      await sleep(1200);
+      resetScanCycle();
+      isCooldown = false;
+    }
+
+    async function handleUnknownFace(scannedPhoto) {
+      faceReticle.classList.remove("scanning");
+      faceReticle.classList.add("unknown");
+      setHud("Unknown Identity — not registered", "err");
+
+      showVerifyBadge({
+        photo: scannedPhoto,
+        name: "Unknown Identity",
+        subtitle: "Not in saved face data",
+        statusType: "UNKNOWN"
+      });
+
+      await sleep(1200);
+      resetScanCycle();
+      isCooldown = false;
+    }
+
+    function sleep(ms) {
+      return new Promise((res) => setTimeout(res, ms));
+    }
+
+    function setRegNote(msg, type = "") {
+      const el = document.getElementById("regNote");
+      el.textContent = msg;
+      el.className = "msg-note" + (type ? " " + type : "");
+    }
+
+    document.getElementById("saveFaceSubmitBtn").addEventListener("click", async () => {
+      const name = document.getElementById("regNameInput").value.trim();
+      if (!name) {
+        setRegNote("Please enter a name first", "err");
+        return;
+      }
+      if (!regStream || regVideo.readyState < 2) {
+        setRegNote("Camera not ready", "err");
+        return;
+      }
+
+      const btn = document.getElementById("saveFaceSubmitBtn");
+      btn.disabled = true;
+      setRegNote("Scanning face (1s)...", "");
+
+      const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 256, scoreThreshold: 0.5 });
+      const samples = [];
+      const start = performance.now();
+      let latestPrimary = null;
+
+      while (performance.now() - start < REGISTER_SCAN_MS) {
+        try {
+          const detections = await faceapi
+            .detectAllFaces(regVideo, opts)
+            .withFaceLandmarks()
+            .withFaceDescriptors();
+
+          const primary = pickPrimaryFrontFace(
+            detections,
+            regVideo.videoWidth || 640,
+            regVideo.videoHeight || 640
+          );
+
+          if (primary) {
+            latestPrimary = primary;
+            samples.push(primary.descriptor);
+          }
+        } catch (_) {}
+        await sleep(80);
+      }
+
+      btn.disabled = false;
+
+      if (!latestPrimary || !samples.length) {
+        setRegNote("No clear face detected within 1s", "err");
+        return;
+      }
+
+      const finalDescriptor = averageDescriptors(samples);
+      const users = getUsers();
+      const idx = users.findIndex((u) => u.name.toLowerCase() === name.toLowerCase());
+      const profile = {
+        id: Date.now().toString(),
+        name,
+        descriptor: Array.from(finalDescriptor),
+        photo: captureSnapshot(regVideo)
+      };
+
+      if (idx >= 0) users[idx] = profile;
+      else users.push(profile);
+
+      saveUsers(users);
+      document.getElementById("regNameInput").value = "";
+      setRegNote(`Saved ${name} in 1s`, "ok");
+    });
+
+    function renderAlphabeticalEmployees() {
+      const users = getUsers().slice().sort((a, b) =>
+        a.name.trim().localeCompare(b.name.trim(), undefined, { sensitivity: "base" })
+      );
+      document.getElementById("empCount").textContent = users.length;
+      const box = document.getElementById("employeesAlphabetList");
+
+      if (!users.length) {
+        box.innerHTML = `<div class="empty-state">No employees saved yet</div>`;
+        return;
+      }
+
+      box.innerHTML = users
+        .map((u) => {
+          const initial = (u.name.trim().charAt(0) || "?").toUpperCase();
+          return `
+            <div class="row-card">
+              <div class="row-left">
+                <div class="alpha-badge">${escapeHtml(initial)}</div>
+                <img src="${u.photo}" class="avatar" alt="" />
+                <div>
+                  <div class="row-name">${escapeHtml(u.name)}</div>
+                  <div class="row-meta">Initial: ${escapeHtml(initial)}</div>
+                </div>
+              </div>
+              <button class="del-link" onclick="removeSavedUser('${u.id}')">Delete</button>
+            </div>`;
+        })
+        .join("");
+    }
+
+    window.removeSavedUser = function (id) {
+      saveUsers(getUsers().filter((u) => u.id !== id));
+      renderAlphabeticalEmployees();
+    };
+
+    const searchDateInput = document.getElementById("searchDateInput");
+    searchDateInput.addEventListener("change", () => {
+      renderDateAttendance(searchDateInput.value);
+    });
+
+    function getLogsForDate(dateStr) {
+      return getLogs().filter((entry) => entry.date === dateStr);
+    }
+
+    function renderDateAttendance(dateStr) {
+      const box = document.getElementById("dateResultsList");
+      if (!dateStr) {
+        box.innerHTML = `<div class="empty-state">Select a date to view attendance</div>`;
+        return;
+      }
+
+      const records = getLogsForDate(dateStr);
+      if (!records.length) {
+        box.innerHTML = `<div class="empty-state">No attendance records found for ${dateStr}</div>`;
+        return;
+      }
+
+      box.innerHTML = records
+        .map(
+          (r) => `
+          <div class="row-card">
+            <div class="row-left">
+              <img src="${r.photo}" class="avatar" alt="" />
+              <div>
+                <div class="row-name">${escapeHtml(r.name)}</div>
+                <div class="row-meta">${r.date} • ${r.time}</div>
+              </div>
+            </div>
+            <span class="pill ${r.type === "IN" ? "pill-in" : "pill-out"}">${r.type}</span>
+          </div>`
+        )
+        .join("");
+    }
+
+    function buildPdfDocument(dateStr, records) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      doc.setFontSize(16);
+      doc.text("Attendance Report", 14, 18);
+
+      doc.setFontSize(10);
+      doc.setTextColor(110);
+      doc.text(`Date: ${dateStr}   |   Total Entries: ${records.length}`, 14, 25);
+
+      const tableRows = records.map((item, index) => [
+        index + 1,
+        item.name,
+        item.type,
+        item.date,
+        item.time
+      ]);
+
+      doc.autoTable({
+        startY: 32,
+        head: [["#", "Name", "Status", "Date", "Time"]],
+        body: tableRows,
+        theme: "grid",
+        headStyles: { fillColor: [17, 23, 39] }
+      });
+
+      return doc;
+    }
+
+    document.getElementById("downloadDatePdfBtn").addEventListener("click", () => {
+      const dateStr = searchDateInput.value;
+      const records = getLogsForDate(dateStr);
+      if (!records.length) {
+        alert("No attendance records for selected date.");
+        return;
+      }
+      const doc = buildPdfDocument(dateStr, records);
+      doc.save(`Attendance_${dateStr}.pdf`);
+    });
+
+    document.getElementById("shareDatePdfBtn").addEventListener("click", async () => {
+      const dateStr = searchDateInput.value;
+      const records = getLogsForDate(dateStr);
+      if (!records.length) {
+        alert("No attendance records to share for selected date.");
+        return;
+      }
+
+      const doc = buildPdfDocument(dateStr, records);
+      const fileName = `Attendance_${dateStr}.pdf`;
+      const blob = doc.output("blob");
+      const file = new File([blob], fileName, { type: "application/pdf" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: `Attendance ${dateStr}`,
+            text: `Attendance report for ${dateStr}`
+          });
+          return;
+        } catch (err) {
+          if (err.name === "AbortError") return;
+        }
+      }
+
+      doc.save(fileName);
+      const textSummary = records
+        .map((r, i) => `${i + 1}. ${r.name} - ${r.type} (${r.time})`)
+        .join("\n");
+      window.open(
+        `https://wa.me/?text=${encodeURIComponent(`Attendance (${dateStr}):\n${textSummary}`)}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadModels();
+    });
+  </script>
+</body>
+</html>
