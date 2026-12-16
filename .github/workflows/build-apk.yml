@@ -32,15 +32,123 @@ jobs:
             echo "ERROR: index.html not found"
             exit 1
           fi
+
           if [ ! -f "android/gradlew" ]; then
             rm -rf android
             npx --yes @capacitor/cli add android
           fi
+
           npx --yes @capacitor/cli sync android
+
           mkdir -p android/app/src/main/res/xml
-          if [ ! -f "android/app/src/main/res/xml/file_paths.xml" ]; then
-            printf '<?xml version="1.0" encoding="utf-8"?>\n<paths xmlns:android="http://schemas.android.com/apk/res/android">\n  <cache-path name="cache" path="." />\n  <external-cache-path name="external_cache" path="." />\n  <files-path name="files" path="." />\n  <external-files-path name="external_files" path="." />\n</paths>\n' > android/app/src/main/res/xml/file_paths.xml
-          fi
+          cat << 'EOF' > android/app/src/main/res/xml/file_paths.xml
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+  <cache-path name="cache" path="." />
+  <external-cache-path name="external_cache" path="." />
+  <files-path name="files" path="." />
+  <external-files-path name="external_files" path="." />
+</paths>
+EOF
+
+          cat << 'EOF' > android/app/src/main/AndroidManifest.xml
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+
+  <application
+    android:allowBackup="true"
+    android:icon="@mipmap/ic_launcher"
+    android:label="@string/app_name"
+    android:roundIcon="@mipmap/ic_launcher_round"
+    android:supportsRtl="true"
+    android:theme="@style/AppTheme"
+    android:usesCleartextTraffic="true">
+
+    <activity
+      android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation"
+      android:name=".MainActivity"
+      android:label="@string/title_activity_main"
+      android:theme="@style/AppTheme.NoActionBarLaunch"
+      android:launchMode="singleTask"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+
+    <provider
+      android:name="androidx.core.content.FileProvider"
+      android:authorities="${applicationId}.fileprovider"
+      android:exported="false"
+      android:grantUriPermissions="true">
+      <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/file_paths" />
+    </provider>
+  </application>
+</manifest>
+EOF
+
+          mkdir -p android/app/src/main/java/com/aura/attendance
+          cat << 'EOF' > android/app/src/main/java/com/aura/attendance/MainActivity.java
+package com.aura.attendance;
+
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+  private static final int CAMERA_REQ_CODE = 1001;
+
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    requestCameraPermissionIfNeeded();
+  }
+
+  @Override
+  public void onStart() {
+    super.onStart();
+    if (getBridge() != null && getBridge().getWebView() != null) {
+      getBridge().getWebView().setWebChromeClient(new WebChromeClient() {
+        @Override
+        public void onPermissionRequest(final PermissionRequest request) {
+          runOnUiThread(() -> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+              request.grant(request.getResources());
+            }
+          });
+        }
+      });
+    }
+  }
+
+  private void requestCameraPermissionIfNeeded() {
+    if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+        != PackageManager.PERMISSION_GRANTED) {
+      ActivityCompat.requestPermissions(
+          this,
+          new String[]{Manifest.permission.CAMERA},
+          CAMERA_REQ_CODE
+      );
+    }
+  }
+}
+EOF
+
           ICON_SRC=""
           for f in icon.png Web/icon.png web/icon.png logo.png Web/logo.png; do
             if [ -f "$f" ]; then
@@ -56,6 +164,7 @@ jobs:
               cp "$ICON_SRC" "android/app/src/main/res/$d/ic_launcher_foreground.png"
             done
           fi
+
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
