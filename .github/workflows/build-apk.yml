@@ -29,17 +29,31 @@ jobs:
           elif [ -f "index.html" ]; then
             cp index.html www/index.html
           else
-            echo "ERROR: index.html not found in Web/, web/, or root"
+            echo "ERROR: index.html not found"
             exit 1
           fi
           if [ ! -f "android/gradlew" ]; then
-            rm -rf android
             npx --yes @capacitor/cli add android
           fi
           npx --yes @capacitor/cli sync android
           mkdir -p android/app/src/main/res/xml
           if [ ! -f "android/app/src/main/res/xml/file_paths.xml" ]; then
             printf '<?xml version="1.0" encoding="utf-8"?>\n<paths xmlns:android="http://schemas.android.com/apk/res/android">\n  <cache-path name="cache" path="." />\n  <external-cache-path name="external_cache" path="." />\n  <files-path name="files" path="." />\n  <external-files-path name="external_files" path="." />\n</paths>\n' > android/app/src/main/res/xml/file_paths.xml
+          fi
+          ICON_SRC=""
+          for f in icon.png Web/icon.png web/icon.png logo.png Web/logo.png; do
+            if [ -f "$f" ]; then
+              ICON_SRC="$f"
+              break
+            fi
+          done
+          if [ -n "$ICON_SRC" ]; then
+            for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+              mkdir -p "android/app/src/main/res/$d"
+              cp "$ICON_SRC" "android/app/src/main/res/$d/ic_launcher.png"
+              cp "$ICON_SRC" "android/app/src/main/res/$d/ic_launcher_round.png"
+              cp "$ICON_SRC" "android/app/src/main/res/$d/ic_launcher_foreground.png"
+            done
           fi
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
