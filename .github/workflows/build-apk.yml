@@ -32,19 +32,134 @@ jobs:
             echo "ERROR: index.html missing"
             exit 1
           fi
+
           if [ ! -f "android/gradlew" ]; then
             rm -rf android
             npx --yes @capacitor/cli add android
           fi
+
           npx --yes @capacitor/cli sync android
 
-          mkdir -p android/app/src/main/res/xml
-          printf '<?xml version="1.0" encoding="utf-8"?>\n<paths xmlns:android="http://schemas.android.com/apk/res/android">\n  <cache-path name="cache" path="." />\n  <external-cache-path name="external_cache" path="." />\n  <files-path name="files" path="." />\n  <external-files-path name="external_files" path="." />\n</paths>\n' > android/app/src/main/res/xml/file_paths.xml
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
 
-          printf '<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n  <uses-permission android:name="android.permission.INTERNET" />\n  <uses-permission android:name="android.permission.CAMERA" />\n  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />\n  <uses-feature android:name="android.hardware.camera" android:required="false" />\n  <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />\n  <application android:allowBackup="true" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:roundIcon="@mipmap/ic_launcher_round" android:supportsRtl="true" android:theme="@style/AppTheme" android:usesCleartextTraffic="true">\n    <activity android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation" android:name=".MainActivity" android:label="@string/title_activity_main" android:theme="@style/AppTheme.NoActionBarLaunch" android:launchMode="singleTask" android:exported="true">\n      <intent-filter>\n        <action android:name="android.intent.action.MAIN" />\n        <category android:name="android.intent.category.LAUNCHER" />\n      </intent-filter>\n    </activity>\n    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">\n      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />\n    </provider>\n  </application>\n</manifest>\n' > android/app/src/main/AndroidManifest.xml
+            function writeFile(relPath, content) {
+              const full = path.join(process.cwd(), relPath);
+              fs.mkdirSync(path.dirname(full), { recursive: true });
+              fs.writeFileSync(full, content, "utf8");
+            }
 
-          mkdir -p android/app/src/main/java/com/aura/attendance
-          printf 'package com.aura.attendance;\n\nimport android.Manifest;\nimport android.content.pm.PackageManager;\nimport android.os.Build;\nimport android.os.Bundle;\nimport android.webkit.PermissionRequest;\nimport android.webkit.WebChromeClient;\nimport androidx.annotation.NonNull;\nimport androidx.core.app.ActivityCompat;\nimport androidx.core.content.ContextCompat;\nimport com.getcapacitor.BridgeActivity;\n\npublic class MainActivity extends BridgeActivity {\n  private static final int CAMERA_REQ_CODE = 1001;\n\n  @Override\n  protected void onCreate(Bundle savedInstanceState) {\n    super.onCreate(savedInstanceState);\n    requestCameraPermissionIfNeeded();\n  }\n\n  @Override\n  public void onStart() {\n    super.onStart();\n    if (getBridge() != null && getBridge().getWebView() != null) {\n      getBridge().getWebView().setWebChromeClient(new WebChromeClient() {\n        @Override\n        public void onPermissionRequest(final PermissionRequest request) {\n          runOnUiThread(() -> {\n            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {\n              request.grant(request.getResources());\n            }\n          });\n        }\n      });\n    }\n  }\n\n  @Override\n  public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {\n    super.onRequestPermissionsResult(requestCode, permissions, grantResults);\n    if (requestCode == CAMERA_REQ_CODE && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {\n      if (getBridge() != null && getBridge().getWebView() != null) {\n        getBridge().getWebView().post(() ->\n          getBridge().getWebView().evaluateJavascript("if(typeof retryCameraAfterPermission===\'function\'){retryCameraAfterPermission();}", null)\n        );\n      }\n    }\n  }\n\n  @Override\n  public void onBackPressed() {\n    if (getBridge() != null && getBridge().getWebView() != null) {\n      getBridge().getWebView().evaluateJavascript(\n        "(function(){ if(typeof handleAuraBackButton===\'function\'){ return handleAuraBackButton(); } return false; })()",\n        result -> {\n          if (!"true".equals(result)) {\n            MainActivity.super.onBackPressed();\n          }\n        }\n      );\n    } else {\n      super.onBackPressed();\n    }\n  }\n\n  private void requestCameraPermissionIfNeeded() {\n    if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)\n        != PackageManager.PERMISSION_GRANTED) {\n      ActivityCompat.requestPermissions(\n          this,\n          new String[]{Manifest.permission.CAMERA},\n          CAMERA_REQ_CODE\n      );\n    }\n  }\n}\n' > android/app/src/main/java/com/aura/attendance/MainActivity.java
+            writeFile(
+              "android/app/src/main/res/xml/file_paths.xml",
+              `<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+  <cache-path name="cache" path="." />
+  <external-cache-path name="external_cache" path="." />
+  <files-path name="files" path="." />
+  <external-files-path name="external_files" path="." />
+</paths>
+`
+            );
+
+            writeFile(
+              "android/app/src/main/AndroidManifest.xml",
+              `<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+  <application
+    android:allowBackup="true"
+    android:icon="@mipmap/ic_launcher"
+    android:label="@string/app_name"
+    android:roundIcon="@mipmap/ic_launcher_round"
+    android:supportsRtl="true"
+    android:theme="@style/AppTheme"
+    android:usesCleartextTraffic="true">
+    <activity
+      android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation"
+      android:name=".MainActivity"
+      android:label="@string/title_activity_main"
+      android:theme="@style/AppTheme.NoActionBarLaunch"
+      android:launchMode="singleTask"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+    <provider
+      android:name="androidx.core.content.FileProvider"
+      android:authorities="\${applicationId}.fileprovider"
+      android:exported="false"
+      android:grantUriPermissions="true">
+      <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/file_paths" />
+    </provider>
+  </application>
+</manifest>
+`
+            );
+
+            writeFile(
+              "android/app/src/main/java/com/aura/attendance/MainActivity.java",
+              `package com.aura.attendance;
+
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+  private static final int CAMERA_REQ_CODE = 1001;
+
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    requestCameraPermissionIfNeeded();
+  }
+
+  @Override
+  public void onStart() {
+    super.onStart();
+    if (getBridge() != null && getBridge().getWebView() != null) {
+      getBridge().getWebView().setWebChromeClient(new WebChromeClient() {
+        @Override
+        public void onPermissionRequest(final PermissionRequest request) {
+          runOnUiThread(() -> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+              request.grant(request.getResources());
+            }
+          });
+        }
+      });
+    }
+  }
+
+  private void requestCameraPermissionIfNeeded() {
+    if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+        != PackageManager.PERMISSION_GRANTED) {
+      ActivityCompat.requestPermissions(
+          this,
+          new String[]{Manifest.permission.CAMERA},
+          CAMERA_REQ_CODE
+      );
+    }
+  }
+}
+`
+            );
+          '
 
           ICON_SRC=""
           for f in icon.png Web/icon.png web/icon.png logo.png Web/logo.png; do
