@@ -1,15 +1,8 @@
 {
-  "appId": "com.aura.faceattendance",
-  "appName": "AURA Vision",
+  "appId": "com.aura.attendance",
+  "appName": "AURA Attendance",
   "webDir": "www",
   "server": {
-    "androidScheme": "https",
-    "cleartext": true
-  },
-  "plugins": {
-    "Filesystem": {
-      "androidAllowExternalStorage": true
-    },
-    "Share": {}
+    "androidScheme": "https"
   }
 }
