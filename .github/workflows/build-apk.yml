@@ -33,6 +33,7 @@ jobs:
             exit 1
           fi
           if [ ! -f "android/gradlew" ]; then
+            rm -rf android
             npx --yes @capacitor/cli add android
           fi
           npx --yes @capacitor/cli sync android
