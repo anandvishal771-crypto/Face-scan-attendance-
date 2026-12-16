@@ -1147,7 +1147,7 @@
     standbyLogoOverlay.addEventListener("click", wakeFromStandbyLogo);
 
     function detectMotionInVideo(videoEl) {
-      if (!videoEl || videoEl.readyState < 2) return false;
+      if (!videoEl || videoEl.readyState < 2 || videoEl.videoWidth === 0) return false;
       try {
         motionCtx.drawImage(videoEl, 0, 0, motionCanvas.width, motionCanvas.height);
         const frame = motionCtx.getImageData(0, 0, motionCanvas.width, motionCanvas.height).data;
@@ -1305,14 +1305,10 @@
         const nextStream = await requestCameraStream();
         if (isSaveModalOpen()) {
           regStream = nextStream;
-          targetVideo.srcObject = nextStream;
-          targetVideo.classList.add("ready");
-          targetVideo.play().catch(() => {});
+          await bindVideoImmediate(targetVideo, nextStream);
         } else {
           mainStream = nextStream;
-          targetVideo.srcObject = nextStream;
-          targetVideo.classList.add("ready");
-          targetVideo.play().catch(() => {});
+          await bindVideoImmediate(targetVideo, nextStream);
           if (!loopRunning) {
             loopRunning = true;
             autoScanLoop();
@@ -1336,8 +1332,8 @@
       }
       const cachedId = cachedDeviceIds[facingMode];
       const videoConstraint = cachedId
-        ? { deviceId: { exact: cachedId }, width: { ideal: 640 }, height: { ideal: 480 } }
-        : { facingMode: { ideal: facingMode }, width: { ideal: 640 }, height: { ideal: 480 } };
+        ? { deviceId: { exact: cachedId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+        : { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } };
       try {
         return await navigator.mediaDevices.getUserMedia({ video: videoConstraint, audio: false });
       } catch (_) {
@@ -1352,11 +1348,20 @@
       }
     }
 
-    function bindVideoImmediate(videoEl, stream) {
+    async function bindVideoImmediate(videoEl, stream) {
+      if (!videoEl || !stream) return;
       videoEl.srcObject = stream;
+      videoEl.muted = true;
+      videoEl.playsInline = true;
+      videoEl.setAttribute("playsinline", "true");
+      videoEl.setAttribute("webkit-playsinline", "true");
       videoEl.classList.add("ready");
-      const p = videoEl.play();
-      if (p && typeof p.catch === "function") p.catch(() => {});
+      videoEl.onloadedmetadata = () => {
+        videoEl.play().catch(() => {});
+      };
+      try {
+        await videoEl.play();
+      } catch (_) {}
     }
 
     async function startMainCamera() {
@@ -1368,7 +1373,7 @@
         const nextStream = await requestCameraStream();
         const prev = mainStream;
         mainStream = nextStream;
-        bindVideoImmediate(mainVideo, nextStream);
+        await bindVideoImmediate(mainVideo, nextStream);
         if (prev && prev !== nextStream) stopStream(prev);
         prevMotionFrame = null;
         lastFaceSeenTime = performance.now();
@@ -1392,7 +1397,7 @@
         const nextStream = await requestCameraStream();
         const prev = regStream;
         regStream = nextStream;
-        bindVideoImmediate(regVideo, nextStream);
+        await bindVideoImmediate(regVideo, nextStream);
         if (prev && prev !== nextStream) stopStream(prev);
         setRegNote("Position single front face clearly", "");
         refreshCameraDeviceCache();
@@ -1505,7 +1510,8 @@
           continue;
         }
 
-        if (!mainStream || mainVideo.readyState < 2) {
+        if (!mainStream || mainVideo.readyState < 2 || mainVideo.videoWidth === 0) {
+          lastFaceSeenTime = performance.now();
           await sleep(30);
           continue;
         }
@@ -1666,7 +1672,7 @@
         setRegNote("Face models unavailable", "err");
         return;
       }
-      if (!regStream || regVideo.readyState < 2) {
+      if (!regStream || regVideo.readyState < 2 || regVideo.videoWidth === 0) {
         setRegNote("Camera not ready", "err");
         return;
       }
