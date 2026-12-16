@@ -1125,6 +1125,45 @@
       return document.getElementById("saveFaceModal").classList.contains("open");
     }
 
+    function getOpenModalId() {
+      for (const id of ["saveFaceModal", "employeesModal", "searchDateModal"]) {
+        const el = document.getElementById(id);
+        if (el && el.classList.contains("open")) return id;
+      }
+      return null;
+    }
+
+    window.handleAuraBackButton = function () {
+      if (!splashScreen.classList.contains("hide")) {
+        dismissSplash();
+        return true;
+      }
+      if (dropdownMenu.classList.contains("open")) {
+        dropdownMenu.classList.remove("open");
+        return true;
+      }
+      const openModalId = getOpenModalId();
+      if (openModalId) {
+        closeModal(openModalId);
+        return true;
+      }
+      if (isStandbyLogoVisible) {
+        wakeFromStandbyLogo();
+        return true;
+      }
+      return false;
+    };
+
+    window.retryCameraAfterPermission = async function () {
+      retryCamBtn.style.display = "none";
+      isStandbyLogoVisible = false;
+      standbyLogoOverlay.classList.remove("active");
+      lastFaceSeenTime = performance.now();
+      ensureModelsLoaded();
+      if (isSaveModalOpen()) await startRegCamera();
+      else await startMainCamera();
+    };
+
     function enterStandbyLogoMode() {
       if (isSaveModalOpen() || isStandbyLogoVisible) return;
       isStandbyLogoVisible = true;
@@ -1248,15 +1287,7 @@
       renderDateAttendance(searchDateInput.value);
     });
 
-    retryCamBtn.addEventListener("click", async () => {
-      retryCamBtn.style.display = "none";
-      isStandbyLogoVisible = false;
-      standbyLogoOverlay.classList.remove("active");
-      lastFaceSeenTime = performance.now();
-      ensureModelsLoaded();
-      if (isSaveModalOpen()) await startRegCamera();
-      else await startMainCamera();
-    });
+    retryCamBtn.addEventListener("click", window.retryCameraAfterPermission);
 
     async function refreshCameraDeviceCache() {
       try {
